@@ -1,0 +1,57 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Welcome to Club BAIST";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4 fw-bold text-success">Club BAIST</h1>
+    <p class="lead text-dark">Established 1996 - Premier Private Golfing Excellence </p>
+</div>
+
+<div class="container">
+    <div class="row g-4 justify-content-center mb-4">
+
+        <div class="col-md-5">
+            <div class="card h-100 shadow-sm border-success">
+                <div class="card-body text-center d-flex flex-column">
+                    <h3 class="card-title h4 text-success">Member Login</h3>
+                    <p class="card-text">Book tee times, record your scores, and manage your account balance. </p>
+                    <div class="mt-auto">
+                        <a asp-page="/Member/MemberLogin" class="btn btn-outline-success w-50">Member Portal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card h-100 shadow-sm border-success">
+                <div class="card-body text-center d-flex flex-column">
+                    <h3 class="card-title h4 text-success">Staff Login</h3>
+                    <p class="card-text">Manage reservations, review applications, and maintain the daily tee sheet. </p>
+                    <div class="mt-auto">
+                        <a asp-page="/Staff/StaffLogin" class="btn btn-outline-success w-50">Staff Portal</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-success">
+                <div class="card-body text-center">
+                    <h3 class="card-title h4 text-success">Prospective Members</h3>
+                    <p class="card-text">Begin your journey with Club BAIST. View membership levels and apply online. </p>
+                    <a asp-page="/ApplyMembership" class="btn btn-success w-100">Apply for Membership</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5 p-4 bg-light rounded text-center border-top border-success border-4">
+    <h5 class="fw-bold text-success">Current Season Information</h5>
+    <p class="mb-0">Regular playing hours: April to September. </p>
+    <p class="text-muted small">All members must check in with the pro shop staff prior to playing. </p>
+</div>

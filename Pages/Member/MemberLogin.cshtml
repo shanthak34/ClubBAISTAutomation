@@ -1,0 +1,42 @@
+﻿@page
+@model ClubBAISTAutomation.Pages.Member.MemberLoginModel
+
+@{
+    ViewData["Title"] = "Member Login";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0">Club BAIST Member Portal</h4>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-center text-muted small mb-4">Please enter your credentials to access tee times and scoring.</p>
+                    
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Username</label>
+                            <input asp-for="Username" class="form-control" placeholder="Member Username" required />
+                            <span asp-validation-for="Username" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Password</label>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" required />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Login to Portal</button>
+                    </form>
+                </div>
+                <div class="card-footer bg-light text-center py-3">
+                    <span class="text-muted small">Not a member? <a asp-page="/ApplyMembership" class="text-primary text-decoration-none">Apply Here</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

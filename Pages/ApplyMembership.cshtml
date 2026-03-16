@@ -1,0 +1,104 @@
+﻿
+@page
+@model ApplyMembershipModel
+@{
+    ViewData["Title"] = "Membership Application";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary border-bottom pb-2">Club BAIST - Membership Application</h2>
+    
+    <form method="post" class="shadow p-4 rounded bg-light">
+        <h5 class="fw-bold mb-3">Personal Information</h5>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">First Name</label>
+                <input asp-for="NewApp.FirstName" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Last Name</label>
+                <input asp-for="NewApp.LastName" class="form-control" required />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label">Address</label>
+                <input asp-for="NewApp.Address" class="form-control" placeholder="123 Street Ave" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Postal Code</label>
+                <input asp-for="NewApp.PostalCode" class="form-control" placeholder="T6G 2R3" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Phone</label>
+                <input asp-for="NewApp.Phone" class="form-control" type="tel" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Date of Birth</label>
+                <input asp-for="NewApp.DateOfBirth" class="form-control" type="date" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Email</label>
+                <input asp-for="NewApp.Email" class="form-control" type="email" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Occupation</label>
+                <input asp-for="NewApp.Occupation" class="form-control" type="text" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Company Name</label>
+                <input asp-for="NewApp.CompanyName" class="form-control" type="text" required />
+            </div>
+            
+        </div>
+
+        <hr class="my-4" />
+
+        <h5 class="fw-bold mb-3">Membership Type Selection</h5>
+        <div class="row">
+            <div class="col-md-8">
+                <label class="form-label">Choose your level</label>
+                <select asp-for="NewApp.MembershipTypeApplied" class="form-select" id="membershipSelect" onchange="updateCost()">
+                    <option value="" disabled selected>Select a Type...</option>
+                    <option value="Gold - Shareholder" data-price="3000">Gold Shareholder - $3,000.00</option>
+                    <option value="Gold - Associate" data-price="4500">Gold Associate - $4,500.00</option>
+                    <option value="Silver - Spouse" data-price="2000">Silver Shareholder Spouse - $2,000.00</option>
+                    <option value="Bronze - Junior" data-price="500">Bronze Junior (12-17) - $500.00</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Base Cost (Excl. GST)</label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input asp-for="NewApp.BaseCost" class="form-control bg-white" id="costDisplay" readonly />
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <h5 class="fw-bold mb-3">Shareholder Sponsorship</h5>
+        <p class="text-muted small">Must be sponsored by two existing shareholders in good standing.</p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Sponsor 1 Member #</label>
+                <input asp-for="NewApp.Sponsor1MemberNumber" class="form-control" placeholder="e.g. 1000" required />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Sponsor 2 Member #</label>
+                <input asp-for="NewApp.Sponsor2MemberNumber" class="form-control" placeholder="e.g. 1001" required />
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <button type="submit" class="btn btn-success btn-lg w-100">Submit Application</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function updateCost() {
+        var select = document.getElementById("membershipSelect");
+        var costInput = document.getElementById("costDisplay");
+        var price = select.options[select.selectedIndex].getAttribute("data-price");
+        costInput.value = price;
+    }
+</script>

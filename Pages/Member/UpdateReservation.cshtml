@@ -1,0 +1,43 @@
+﻿@page
+@model ClubBAISTAutomation.Pages.Member.UpdateReservationModel
+@{
+    ViewData["Title"] = "Modify Reservation";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Modify Your Tee Time</h4>
+        </div>
+        <div class="card-body p-4">
+            <form method="post">
+                <input type="hidden" asp-for="ExistingReservation.ReservationID" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Date</label>
+                        <input asp-for="ExistingReservation.ReservationDate" type="date" class="form-control form-control-lg" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Time</label>
+                        <input asp-for="ExistingReservation.ReservationTime" type="time" class="form-control form-control-lg" step="480" />
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Number of Players</label>
+                        <select asp-for="ExistingReservation.NumberOfPlayers" class="form-select form-select-lg">
+                            <option value="1">1 Player</option>
+                            <option value="2">2 Players</option>
+                            <option value="3">3 Players</option>
+                            <option value="4">4 Players</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-page="/Member/MemberDashboard" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-5">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

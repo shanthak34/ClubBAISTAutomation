@@ -1,0 +1,67 @@
+﻿@page
+@model ClubBAISTAutomation.Pages.Staff.MemberListModel
+
+@{
+    ViewData["Title"] = "Membership Review List";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">Membership Application Review</h2>
+        <span class="badge bg-info text-dark">Staff Access Only</span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Applicant Name</th>
+                        <th>Type Applied</th>
+                        <th>Submission Date</th>
+                        <th>Current Status</th>
+                        <th class="text-center">Review Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var app in Model.Applications)
+                    {
+                        <tr>
+                            <td><strong>@app.FirstName @app.LastName</strong></td>
+                            <td>@app.MembershipTypeApplied</td>
+                            <td>@app.ApplicationDate.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @* Dynamic Status Bar/Badge *@
+                                <span class="badge rounded-pill 
+                                    @(app.ApplicationStatus == "Pending" ? "bg-warning text-dark" : 
+                                      app.ApplicationStatus == "Accepted" ? "bg-success" : 
+                                      app.ApplicationStatus == "Denied" ? "bg-danger" : "bg-secondary")">
+                                    @app.ApplicationStatus
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                @if (app.ApplicationStatus == "Pending")
+                                {
+                                    <form method="post" asp-page-handler="UpdateStatus" class="d-inline-flex gap-2">
+                                        <input type="hidden" name="appId" value="@app.ApplicationID" />
+                                        <select name="newStatus" class="form-select form-select-sm" style="width: auto;">
+                                            <option value="Accepted">Approve</option>
+                                            <option value="Denied">Reject</option>
+                                            <option value="Waitlisted">Waitlist</option>
+                                            <option value="On-hold">Hold</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Processed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

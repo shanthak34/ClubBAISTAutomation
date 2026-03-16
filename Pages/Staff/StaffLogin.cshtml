@@ -1,0 +1,38 @@
+﻿
+@page
+@model ClubBAISTAutomation.Pages.Staff.StaffLoginModel
+@{
+    ViewData["Title"] = "Staff Login";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white text-center">
+                    <h4>Staff Portal Login</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="All" class="text-danger small"></div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input asp-for="Username" class="form-control" placeholder="Enter username" required />
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="Enter password" required />
+                        </div>
+                        
+                        <button type="submit" class="btn btn-secondary w-100">Login</button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <a asp-page="/Index" class="text-decoration-none small text-muted">Return to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

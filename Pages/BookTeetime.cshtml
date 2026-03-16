@@ -1,0 +1,34 @@
+﻿@page
+@model ClubBAISTAutomation.Pages.BookTeetimeModel
+@{
+}
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Book a Tee Time</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Date</label>
+                        <input asp-for="Reservation.ReservationDate" type="date" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Preferred Time</label>
+                        <input asp-for="Reservation.ReservationTime" type="time" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Number of Players (1-4)</label>
+                        <input asp-for="Reservation.NumberOfPlayers" type="number" min="1" max="4" class="form-control" required />
+                    </div>
+                </div>
+                <div class="mt-4 text-muted small">
+                    * Tee times can be made up to a week in advance.
+                </div>
+                <button type="submit" class="btn btn-primary mt-3 w-100">Confirm Reservation</button>
+            </form>
+        </div>
+    </div>
+</div>

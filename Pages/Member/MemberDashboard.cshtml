@@ -1,0 +1,215 @@
+﻿@page
+@model ClubBAISTAutomation.Pages.Member.MemberDashboardModel
+@{
+    ViewData["Title"] = "Member Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="text-primary mb-0">Member Portal</h2>
+            <p class="text-muted mb-0">Manage your tee times and scoring</p>
+        </div>
+        <a asp-page="/Member/Logout" class="btn btn-outline-danger">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm bg-primary text-white mb-3">
+                <div class="card-body text-center py-4">
+                    <h6 class="text-uppercase small fw-bold mb-2">Handicap Index</h6>
+                    <h1 class="display-4 fw-bold mb-0">@Model.CurrentHandicap.ToString("F1")</h1>
+                    <small class="opacity-75">Updated Today</small>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Quick Links</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="bi bi-info-circle me-2"></i> Club Rules</li>
+                        <li class="mb-2"><i class="bi bi-map me-2"></i> Course Map</li>
+                        <li><i class="bi bi-telephone me-2"></i> Contact Pro Shop</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white p-0">
+                    <ul class="nav nav-tabs nav-fill border-bottom-0" id="memberTab" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active py-3 fw-bold" id="booking-tab" data-bs-toggle="tab" data-bs-target="#booking" type="button" role="tab">
+                                <i class="bi bi-calendar-event me-2"></i>Book Tee Time
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link py-3 fw-bold text-info" id="list-tab" data-bs-toggle="tab" data-bs-target="#list" type="button" role="tab">
+                                <i class="bi bi-list-check me-2"></i>My Schedule
+                            </button>
+                        </li>
+                        @if (HttpContext.Session.GetInt32("UserLevelID") == 1)
+                        {
+                            <li class="nav-item">
+                                <button class="nav-link py-3 fw-bold text-warning" id="standing-tab" data-bs-toggle="tab" data-bs-target="#standing" type="button" role="tab">
+                                    <i class="bi bi-star-fill me-2"></i>Standing Request
+                                </button>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <button class="nav-link py-3 fw-bold text-success" id="score-tab" data-bs-toggle="tab" data-bs-target="#score" type="button" role="tab">
+                                <i class="bi bi-trophy me-2"></i>Record Score
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="tab-content" id="memberTabContent">
+
+                        <div class="tab-pane fade show active" id="booking" role="tabpanel">
+                            <form method="post" asp-page-handler="BookTime">
+                                <div class="row g-3">
+                                    <div class="col-md-5">
+                                        <label class="form-label fw-bold">Select Date</label>
+                                        <input asp-for="NewReservation.ReservationDate" type="date" class="form-control form-control-lg" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold">Time</label>
+                                        <input asp-for="NewReservation.ReservationTime" type="time" class="form-control form-control-lg" step="480" />
+                                        <small class="text-muted">8-minute intervals required</small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-bold">Players</label>
+                                        <select asp-for="NewReservation.NumberOfPlayers" class="form-select form-select-lg">
+                                            @for (int i = 1; i <= 4; i++)
+                                            {
+                                                <option value="@i">@i Player@(i > 1 ? "s" : "")</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-12 mt-4">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100">Reserve Tee Time</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="tab-pane fade" id="list" role="tabpanel">
+                            <h5 class="mb-3">Upcoming Tee Times</h5>
+                            @if (Model.MyReservations.Count == 0)
+                            {
+                                <div class="alert alert-light border text-center py-4">No upcoming reservations found.</div>
+                            }
+                            else
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
+                                        <thead class="table-light">
+                                            <tr><th>Date</th><th>Time</th><th>Players</th><th class="text-end">Actions</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var res in Model.MyReservations)
+                                            {
+                                                <tr>
+                                                    <td>@res.ReservationDate.ToShortDateString()</td>
+                                                    <td>@res.ReservationTime.ToString(@"hh\:mm")</td>
+                                                    <td>@res.NumberOfPlayers</td>
+                                                    <td class="text-end">
+                                                        <a asp-page="/Member/UpdateReservation" asp-route-id="@res.ReservationID" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>
+                                                        <form method="post" asp-page-handler="DeleteReservation" style="display:inline;">
+                                                            <input type="hidden" name="reservationId" value="@res.ReservationID" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel?')"><i class="bi bi-trash"></i></button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+
+                        @if (HttpContext.Session.GetInt32("UserLevelID") == 1)
+                        {
+                            <div class="tab-pane fade" id="standing" role="tabpanel">
+                                <h5 class="text-warning mb-3">Gold Membership: Standing Tee Time Request</h5>
+                                <form method="post" asp-page-handler="RequestStandingTime" class="p-3 border rounded bg-light">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Day of Week</label>
+                                            <select name="RequestedDayOfWeek" class="form-select">
+                                                <option value="Monday">Monday</option>
+                                                <option value="Tuesday">Tuesday</option>
+                                                <option value="Wednesday">Wednesday</option>
+                                                <option value="Thursday">Thursday</option>
+                                                <option value="Friday">Friday</option>
+                                                <option value="Saturday">Saturday</option>
+                                                <option value="Sunday">Sunday</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">Preferred Time</label>
+                                            <input type="time" name="RequestedTeeTime" class="form-control" step="480" required />
+                                        </div>
+                                        <div class="col-md-2"><label class="form-label fw-bold">Start Date</label><input type="date" name="StartDate" class="form-control" required /></div>
+                                        <div class="col-md-2"><label class="form-label fw-bold">End Date</label><input type="date" name="EndDate" class="form-control" required /></div>
+                                        <div class="col-12 mt-3"><button type="submit" class="btn btn-warning w-100 fw-bold">Submit Standing Request</button></div>
+                                    </div>
+                                </form>
+                            </div>
+                        }
+
+                        <div class="tab-pane fade" id="score" role="tabpanel">
+                            <form method="post" asp-page-handler="RecordScore">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4"><label class="form-label fw-bold">Course</label><input asp-for="NewScore.CourseName" class="form-control" required /></div>
+                                    <div class="col-md-2">
+                                        <label class="form-label fw-bold">Tees</label>
+                                        <select asp-for="NewScore.TeeColor" class="form-select"><option value="Gold">Gold</option><option value="Blue">Blue</option><option value="White">White</option></select>
+                                    </div>
+                                    <div class="col-md-2"><label class="form-label fw-bold">Rating</label><input asp-for="NewScore.CourseRating" class="form-control" step="0.1" required /></div>
+                                    <div class="col-md-2"><label class="form-label fw-bold">Slope</label><input asp-for="NewScore.SlopeRating" class="form-control" required /></div>
+                                    <div class="col-md-2"><label class="form-label fw-bold">Date</label><input asp-for="NewScore.PlayDate" type="date" class="form-control" required /></div>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm text-center">
+                                        <tr class="table-light">@for (int i = 1; i <= 9; i++) {
+                                        <th>@i</th>
+                                                                                }
+</tr>
+                                        <tr>@for (int i = 1; i <= 9; i++) {
+                                        <td><input type="number" name="NewScore.H@i" class="form-control form-control-sm text-center border-0" required /></td>
+                                                                                }
+</tr>
+                                        <tr class="table-light">@for (int i = 10; i <= 18; i++) {
+                                        <th>@i</th>
+                                                                                }
+</tr>
+                                        <tr>@for (int i = 10; i <= 18; i++) {
+                                        <td><input type="number" name="NewScore.H@i" class="form-control form-control-sm text-center border-0" required /></td>
+                                                                                }
+</tr>
+                                    </table>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Submit Scorecard</button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

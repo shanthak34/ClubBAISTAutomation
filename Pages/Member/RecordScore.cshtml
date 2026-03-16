@@ -1,0 +1,79 @@
+﻿@page
+@model ClubBAISTAutomation.Pages.Member.RecordScoreModel
+
+
+@{
+    ViewData["Title"] = "Record Player Score";
+}
+
+<div class="container mt-4">
+    <h2 class="text-success"><i class="bi bi-pencil-square"></i> Record Player Score</h2>
+    <hr />
+
+    <form method="post" class="shadow p-4 bg-white rounded">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label">Golf Course Name</label>
+                <input asp-for="NewScore.CourseName" class="form-control" placeholder="e.g. BAIST Main Course" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Date Played</label>
+                <input asp-for="NewScore.PlayDate" type="date" class="form-control" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Tee Color</label>
+                <select asp-for="NewScore.TeeColor" class="form-select" required>
+                    <option value="">Select...</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Blue">Blue</option>
+                    <option value="White">White</option>
+                    <option value="Red">Red</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Course Rating</label>
+                <input asp-for="NewScore.CourseRating" class="form-control" step="0.1" placeholder="72.0" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Slope Rating</label>
+                <input asp-for="NewScore.SlopeRating" class="form-control" placeholder="113" required />
+            </div>
+        </div>
+
+        <h5 class="mb-3">Hole-by-Hole Gross Scores</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        @for (int i = 1; i <= 9; i++) { <th>@i</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        @for (int i = 1; i <= 9; i++) {
+                            <td><input name="NewScore.H@i" type="number" class="form-control text-center p-1" min="1" max="15" required /></td>
+                        }
+                    </tr>
+                </tbody>
+                <thead class="table-dark">
+                    <tr>
+                        @for (int i = 10; i <= 18; i++) { <th>@i</th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        @for (int i = 10; i <= 18; i++) {
+                            <td><input name="NewScore.H@i" type="number" class="form-control text-center p-1" min="1" max="15" required /></td>
+                        }
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-4 text-end">
+            <button type="submit" class="btn btn-success btn-lg px-5">Submit Score</button>
+        </div>
+    </form>
+</div>
