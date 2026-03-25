@@ -1,42 +1,324 @@
 ﻿@page
 @model ClubBAISTAutomation.Pages.Member.MemberLoginModel
-
 @{
     ViewData["Title"] = "Member Login";
+    Layout = null;
 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Member Portal — Club BAIST</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow-lg border-0">
-                <div class="card-header bg-primary text-white text-center py-3">
-                    <h4 class="mb-0">Club BAIST Member Portal</h4>
-                </div>
-                <div class="card-body p-4">
-                    <p class="text-center text-muted small mb-4">Please enter your credentials to access tee times and scoring.</p>
-                    
-                    <form method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0f0d;
+            font-family: 'DM Sans', sans-serif;
+            padding: 1.5rem;
+        }
 
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Username</label>
-                            <input asp-for="Username" class="form-control" placeholder="Member Username" required />
-                            <span asp-validation-for="Username" class="text-danger small"></span>
-                        </div>
+            body::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                background-image: linear-gradient(rgba(29,85,49,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(29,85,49,0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+                pointer-events: none;
+                z-index: 0;
+            }
 
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Password</label>
-                            <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" required />
-                            <span asp-validation-for="Password" class="text-danger small"></span>
-                        </div>
+        .panel {
+            width: 100%;
+            max-width: 390px;
+            position: relative;
+            z-index: 1;
+            animation: fadeUp 0.35s ease both;
+        }
 
-                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Login to Portal</button>
-                    </form>
-                </div>
-                <div class="card-footer bg-light text-center py-3">
-                    <span class="text-muted small">Not a member? <a asp-page="/ApplyMembership" class="text-primary text-decoration-none">Apply Here</a></span>
-                </div>
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 1.75rem;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #0d2218;
+            border: 1px solid #1a4a2e;
+            margin-bottom: 1rem;
+        }
+
+            .brand-mark svg {
+                width: 26px;
+                height: 26px;
+                stroke: #5abf7a;
+                stroke-width: 1.5;
+                fill: none;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+        .brand h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            color: #e8eaf0;
+            letter-spacing: 0.01em;
+            margin-bottom: 4px;
+        }
+
+        .brand p {
+            font-size: 0.72rem;
+            color: #4a6858;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: #0d1a11;
+            border: 1px solid #1a2e1e;
+            border-radius: 18px;
+            padding: 2rem 2rem 1.75rem;
+        }
+
+        .badge-wrap {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #071210;
+            border: 1px solid #143020;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            color: #2d6040;
+            letter-spacing: 0.04em;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1a5a30;
+            flex-shrink: 0;
+        }
+
+        .error-box {
+            background: #1a0f0f;
+            border: 1px solid #3a1a1a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.8rem;
+            color: #c0625a;
+            line-height: 1.6;
+        }
+
+        .field {
+            margin-bottom: 1.25rem;
+        }
+
+            .field label {
+                display: block;
+                font-size: 0.7rem;
+                font-weight: 500;
+                color: #5a7a62;
+                letter-spacing: 0.07em;
+                text-transform: uppercase;
+                margin-bottom: 7px;
+            }
+
+            .field input {
+                width: 100%;
+                background: #0a0f0d;
+                border: 1px solid #1a2e1e;
+                border-radius: 8px;
+                padding: 11px 14px;
+                font-size: 0.875rem;
+                color: #c8d5c0;
+                font-family: 'DM Sans', sans-serif;
+                transition: border-color 0.2s, box-shadow 0.2s;
+            }
+
+                .field input::placeholder {
+                    color: #1e3028;
+                }
+
+                .field input:focus {
+                    outline: none;
+                    border-color: #2d7a4a;
+                    box-shadow: 0 0 0 3px rgba(45,122,74,0.18);
+                }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #1a5a30;
+            border: 1px solid #2d8a4a;
+            border-radius: 8px;
+            color: #a8e8c0;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            margin-top: 0.25rem;
+        }
+
+            .btn-submit:hover {
+                background: #206e3a;
+                border-color: #3aaa5a;
+                color: #c8f5d8;
+            }
+
+            .btn-submit:active {
+                transform: scale(0.99);
+            }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #142018;
+            margin: 1.5rem 0 1.25rem;
+        }
+
+        .card-footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: #2a4035;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+            .card-footer a {
+                color: #3a7a50;
+                text-decoration: none;
+                transition: color 0.15s;
+            }
+
+                .card-footer a:hover {
+                    color: #5abf7a;
+                }
+
+        .footer-sep {
+            color: #1a3020;
+            font-size: 0.7rem;
+        }
+
+        @@media (max-width: 420px) {
+            .card {
+                padding: 1.5rem 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel">
+
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="3" />
+                    <path d="M12 2v2M12 14v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2" />
+                    <path d="M6 18c0-3.31 2.69-6 6-6s6 2.69 6 6" />
+                </svg>
             </div>
+            <h1>Club BAIST</h1>
+            <p>Member Portal</p>
+        </div>
+
+        <div class="card">
+
+            <div class="badge-wrap">
+                <span class="badge-pill">
+                    <span class="badge-dot"></span>
+                    Members only — please sign in
+                </span>
+            </div>
+
+            @{
+                var errors = ViewData.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrEmpty(m))
+                .ToList();
+            }
+            @if (errors.Any())
+            {
+                <div class="error-box">
+                    @foreach (var err in errors)
+                    {
+                        <div>@err</div>
+                    }
+                </div>
+            }
+
+            <form method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="field">
+                    <label asp-for="Username">Username</label>
+                    <input asp-for="Username"
+                           placeholder="member.username"
+                           autocomplete="username"
+                           autofocus />
+                </div>
+
+                <div class="field">
+                    <label asp-for="Password">Password</label>
+                    <input asp-for="Password"
+                           type="password"
+                           placeholder="••••••••"
+                           autocomplete="current-password" />
+                </div>
+
+                <button type="submit" class="btn-submit">Sign in to portal</button>
+            </form>
+
+            <hr class="divider" />
+
+            <div class="card-footer">
+                <a asp-page="/ApplyMembership">Apply for membership</a>
+                <span class="footer-sep">|</span>
+                <a asp-page="/Index">Return to home</a>
+            </div>
+
         </div>
     </div>
-</div>
+</body>
+</html>

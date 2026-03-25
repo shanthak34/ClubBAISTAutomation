@@ -1,67 +1,416 @@
 ﻿@page
 @model ClubBAISTAutomation.Pages.Staff.MemberListModel
-
 @{
-    ViewData["Title"] = "Membership Review List";
+    ViewData["Title"] = "Staff Dashboard";
+    Layout = "_Layout";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="text-primary">Membership Application Review</h2>
-        <span class="badge bg-info text-dark">Staff Access Only</span>
+<style>
+    .staff-dash { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+
+    /* Header */
+    .dash-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 1.75rem; }
+    .dash-header h2 { font-size: 1.4rem; font-weight: 600; color: #1a1a1a; margin: 0; }
+    .staff-badge { font-size: 0.72rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; background: #1e3a5f; color: #93b4f5; letter-spacing: 0.04em; }
+
+    /* Alerts */
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.875rem; }
+    .alert-danger  { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.875rem; }
+
+    /* Stat cards */
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+    .stat-card { background: #f8fafc; border-radius: 10px; padding: 1rem 1.1rem; }
+    .stat-card .lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; color: #94a3b8; margin-bottom: 5px; }
+    .stat-card .val { font-size: 1.7rem; font-weight: 600; color: #1e3a5f; }
+    .stat-card .val.warn { color: #b45309; }
+
+    /* Search + filter bar */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .toolbar input[type=text] { flex: 1; min-width: 180px; border: 1px solid #d1d5db; border-radius: 8px; padding: 0.45rem 0.75rem; font-size: 0.875rem; color: #111827; background: #fff; }
+    .toolbar input[type=text]:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .toolbar select { border: 1px solid #d1d5db; border-radius: 8px; padding: 0.45rem 0.65rem; font-size: 0.875rem; color: #374151; background: #fff; cursor: pointer; }
+    .toolbar select:focus { outline: none; border-color: #2563eb; }
+    .btn-search { background: #1e3a5f; color: #fff; border: none; border-radius: 8px; padding: 0.45rem 1.2rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+    .btn-search:hover { background: #162d4a; }
+
+    /* Tabs */
+    .tab-bar { display: flex; gap: 4px; border-bottom: 2px solid #e5e7eb; margin-bottom: 1.25rem; }
+    .tab-btn { background: none; border: none; padding: 0.6rem 1.1rem; font-size: 0.85rem; font-weight: 500; color: #6b7280; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color 0.15s, border-color 0.15s; }
+    .tab-btn:hover { color: #1e3a5f; }
+    .tab-btn.active { color: #1e3a5f; border-bottom-color: #1e3a5f; }
+    .tab-count { display: inline-block; background: #e5e7eb; color: #374151; border-radius: 20px; font-size: 0.68rem; padding: 1px 7px; margin-left: 5px; font-weight: 600; }
+    .tab-btn.active .tab-count { background: #dbeafe; color: #1e40af; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; padding: 9px 12px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; color: #374151; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fafb; }
+    .empty-state { text-align: center; padding: 3rem; color: #9ca3af; font-size: 0.875rem; }
+
+    /* Status pills */
+    .pill { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.03em; }
+    .pill-pending    { background: #fef9c3; color: #854d0e; }
+    .pill-accepted   { background: #dcfce7; color: #166534; }
+    .pill-denied     { background: #fee2e2; color: #991b1b; }
+    .pill-waitlisted { background: #e0f2fe; color: #075985; }
+    .pill-onhold     { background: #f3f4f6; color: #374151; }
+    .pill-active     { background: #dcfce7; color: #166534; }
+    .pill-inactive   { background: #fee2e2; color: #991b1b; }
+    .pill-gold       { background: #fef9c3; color: #854d0e; }
+    .pill-silver     { background: #f1f5f9; color: #475569; }
+    .pill-bronze     { background: #fdf4ec; color: #92400e; }
+
+    /* Action controls */
+    .act-form { display: inline-flex; gap: 6px; align-items: center; }
+    .act-select { border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 8px; font-size: 0.78rem; color: #374151; background: #fff; cursor: pointer; }
+    .btn-act { border: none; border-radius: 6px; padding: 5px 12px; font-size: 0.78rem; font-weight: 500; cursor: pointer; }
+    .btn-update { background: #1e3a5f; color: #fff; }
+    .btn-update:hover { background: #162d4a; }
+    .btn-cancel { background: transparent; border: 1px solid #fca5a5; color: #dc2626; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; }
+    .btn-cancel:hover { background: #fef2f2; }
+    .btn-deactivate { background: transparent; border: 1px solid #fca5a5; color: #dc2626; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; }
+    .btn-deactivate:hover { background: #fef2f2; }
+    .btn-activate { background: transparent; border: 1px solid #86efac; color: #16a34a; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; }
+    .btn-activate:hover { background: #f0fdf4; }
+    .btn-edit { background: transparent; border: 1px solid #93c5fd; color: #1d4ed8; border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; cursor: pointer; }
+    .btn-edit:hover { background: #eff6ff; }
+
+    /* Section card */
+    .card-section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem 1.5rem; }
+
+    @@media (max-width: 640px) {
+        .dash-header { flex-direction: column; align-items: flex-start; }
+        .tab-btn { padding: 0.5rem 0.75rem; font-size: 0.78rem; }
+    }
+</style>
+
+<div class="staff-dash">
+
+    @* ── Header ── *@
+    <div class="dash-header">
+        <div>
+            <h2>Staff Dashboard</h2>
+            <p style="font-size:0.85rem;color:#6b7280;margin-top:2px;">Club BAIST — membership &amp; reservations management</p>
+        </div>
+        <span class="staff-badge">Admin Access</span>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <table class="table table-hover align-middle">
-                <thead class="table-light">
-                    <tr>
-                        <th>Applicant Name</th>
-                        <th>Type Applied</th>
-                        <th>Submission Date</th>
-                        <th>Current Status</th>
-                        <th class="text-center">Review Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var app in Model.Applications)
-                    {
-                        <tr>
-                            <td><strong>@app.FirstName @app.LastName</strong></td>
-                            <td>@app.MembershipTypeApplied</td>
-                            <td>@app.ApplicationDate.ToString("yyyy-MM-dd")</td>
-                            <td>
-                                @* Dynamic Status Bar/Badge *@
-                                <span class="badge rounded-pill 
-                                    @(app.ApplicationStatus == "Pending" ? "bg-warning text-dark" : 
-                                      app.ApplicationStatus == "Accepted" ? "bg-success" : 
-                                      app.ApplicationStatus == "Denied" ? "bg-danger" : "bg-secondary")">
-                                    @app.ApplicationStatus
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                @if (app.ApplicationStatus == "Pending")
-                                {
-                                    <form method="post" asp-page-handler="UpdateStatus" class="d-inline-flex gap-2">
-                                        <input type="hidden" name="appId" value="@app.ApplicationID" />
-                                        <select name="newStatus" class="form-select form-select-sm" style="width: auto;">
-                                            <option value="Accepted">Approve</option>
-                                            <option value="Denied">Reject</option>
-                                            <option value="Waitlisted">Waitlist</option>
-                                            <option value="On-hold">Hold</option>
-                                        </select>
-                                        <button type="submit" class="btn btn-sm btn-primary">Update</button>
-                                    </form>
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">Processed</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    @* ── Flash messages ── *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success">&#10003; @TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert-danger">&#9888; @TempData["ErrorMessage"]</div>
+    }
+
+    @* ── Stat cards ── *@
+    <div class="stat-row">
+        <div class="stat-card">
+            <div class="lbl">Total members</div>
+            <div class="val">@Model.TotalMembers</div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Active members</div>
+            <div class="val">@Model.ActiveMembers</div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Pending applications</div>
+            <div class="val @(Model.PendingApps > 0 ? "warn" : "")">@Model.PendingApps</div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Today's bookings</div>
+            <div class="val">@Model.TodayBookings</div>
         </div>
     </div>
+
+    @* ── Search + filter bar ── *@
+    <form method="get" class="toolbar">
+        <input type="hidden" name="ActiveTab" value="@Model.ActiveTab" />
+        <input type="text" name="SearchTerm" value="@Model.SearchTerm"
+               placeholder="Search by name..." />
+
+        @if (Model.ActiveTab == "applications")
+        {
+            <select name="StatusFilter">
+                @foreach (var s in new[] { "All", "Pending", "Accepted", "Denied", "Waitlisted", "On-hold" })
+                {
+                    <option value="@s" selected="@(Model.StatusFilter == s)">@s</option>
+                }
+            </select>
+        }
+
+        <button type="submit" class="btn-search">Search</button>
+
+        @if (!string.IsNullOrEmpty(Model.SearchTerm) || Model.StatusFilter != "All")
+        {
+            <a href="?ActiveTab=@Model.ActiveTab" style="font-size:0.8rem;color:#6b7280;align-self:center;text-decoration:none;">Clear</a>
+        }
+    </form>
+
+    @* ── Tab bar ── *@
+    <div class="tab-bar">
+        <a href="?ActiveTab=applications&SearchTerm=@Model.SearchTerm&StatusFilter=@Model.StatusFilter"
+           class="tab-btn @(Model.ActiveTab == "applications" ? "active" : "")">
+            Applications
+            <span class="tab-count">@Model.Applications.Count</span>
+        </a>
+        <a href="?ActiveTab=members&SearchTerm=@Model.SearchTerm"
+           class="tab-btn @(Model.ActiveTab == "members" ? "active" : "")">
+            Members
+            <span class="tab-count">@Model.Members.Count</span>
+        </a>
+        <a href="?ActiveTab=reservations&SearchTerm=@Model.SearchTerm"
+           class="tab-btn @(Model.ActiveTab == "reservations" ? "active" : "")">
+            Reservations
+            <span class="tab-count">@Model.Reservations.Count</span>
+        </a>
+    </div>
+
+    <div class="card-section">
+
+        @* ══════════════════════════════════════
+           TAB 1: APPLICATIONS
+        ══════════════════════════════════════ *@
+        @if (Model.ActiveTab == "applications")
+        {
+            if (!Model.Applications.Any())
+            {
+                <div class="empty-state">No applications match your search.</div>
+            }
+            else
+            {
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Type applied</th>
+                                <th>Submitted</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var app in Model.Applications)
+                            {
+                                <tr>
+                                    <td style="font-weight:500;">@app.FirstName @app.LastName</td>
+                                    <td>@app.MembershipTypeApplied</td>
+                                    <td style="color:#6b7280;">@app.ApplicationDate.ToString("MMM d, yyyy")</td>
+                                    <td>
+                                        <span class="pill @(app.ApplicationStatus switch {
+                                            "Pending"    => "pill-pending",
+                                            "Accepted"   => "pill-accepted",
+                                            "Denied"     => "pill-denied",
+                                            "Waitlisted" => "pill-waitlisted",
+                                            _            => "pill-onhold"
+                                        })">@app.ApplicationStatus</span>
+                                    </td>
+                                    <td>
+                                        @if (app.ApplicationStatus == "Pending")
+                                        {
+                                            <form method="post" asp-page-handler="UpdateStatus" class="act-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="appId" value="@app.ApplicationID" />
+                                                <select name="newStatus" class="act-select">
+                                                    <option value="Accepted">Approve</option>
+                                                    <option value="Denied">Reject</option>
+                                                    <option value="Waitlisted">Waitlist</option>
+                                                    <option value="On-hold">Hold</option>
+                                                </select>
+                                                <button type="submit" class="btn-act btn-update"
+                                                        onclick="return confirm('Update this application status?')">
+                                                    Update
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span style="font-size:0.78rem;color:#9ca3af;">Processed</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+
+        @* ══════════════════════════════════════
+           TAB 2: MEMBERS
+        ══════════════════════════════════════ *@
+        @if (Model.ActiveTab == "members")
+        {
+            if (!Model.Members.Any())
+            {
+                <div class="empty-state">No members match your search.</div>
+            }
+            else
+            {
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Level</th>
+                                <th>Username</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var m in Model.Members)
+                            {
+                                string levelPill = m.Level switch
+                                {
+                                    "Gold"   => "pill-gold",
+                                    "Silver" => "pill-silver",
+                                    _        => "pill-bronze"
+                                };
+                                <tr>
+                                    <td style="color:#9ca3af;font-size:0.78rem;">@m.MemberNumber</td>
+                                    <td style="font-weight:500;">@m.FirstName @m.LastName</td>
+                                    <td><span class="pill @levelPill">@m.Level</span></td>
+                                    <td style="font-family:monospace;font-size:0.8rem;color:#374151;">@m.Username</td>
+                                    <td>
+                                        <span class="pill @(m.IsActive ? "pill-active" : "pill-inactive")">
+                                            @(m.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;gap:6px;align-items:center;">
+                                            <a href="/Staff/MemberDetail/@m.MemberNumber" class="btn-edit" style="text-decoration:none; display:inline-block;">
+    View Account
+</a>
+                                            <form method="post" asp-page-handler="ToggleActive" class="act-form"
+                                                  onsubmit="return confirm('@(m.IsActive ? "Deactivate" : "Reactivate") this member?')">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="memberNumber"  value="@m.MemberNumber" />
+                                                <input type="hidden" name="currentStatus" value="@m.IsActive.ToString().ToLower()" />
+                                                <button type="submit" class="@(m.IsActive ? "btn-deactivate" : "btn-activate")">
+                                                    @(m.IsActive ? "Deactivate" : "Reactivate")
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+
+        @* ══════════════════════════════════════
+           TAB 3: RESERVATIONS
+        ══════════════════════════════════════ *@
+        @if (Model.ActiveTab == "reservations")
+        {
+            if (!Model.Reservations.Any())
+            {
+                <div class="empty-state">No upcoming reservations@(!string.IsNullOrEmpty(Model.SearchTerm) ? " match your search" : "").</div>
+            }
+            else
+            {
+                <div class="tbl-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>#</th>
+                                <th>Date</th>
+                                <th>Tee time</th>
+                                <th>Players</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.Reservations)
+                            {
+                                <tr id="row-@r.ReservationID">
+                                    <td style="font-weight:500;">@r.MemberName</td>
+                                    <td style="color:#9ca3af;font-size:0.78rem;">@r.MemberNumber</td>
+                                    <td>@r.ReservationDate.ToString("ddd, MMM d yyyy")</td>
+                                    <td>@DateTime.Today.Add(r.ReservationTime).ToString("h:mm tt")</td>
+                                    <td>@r.NumberOfPlayers player@(r.NumberOfPlayers > 1 ? "s" : "")</td>
+                                    <td>
+                                        <div style="display:flex;gap:6px;align-items:center;">
+                                            <button type="button" class="btn-edit"
+                                                    onclick="toggleEdit(@r.ReservationID)">Edit</button>
+                                            <form method="post" asp-page-handler="DeleteReservation"
+                                                  onsubmit="return confirm('Cancel this reservation?')">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="reservationId" value="@r.ReservationID" />
+                                                <button type="submit" class="btn-cancel">Cancel</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @* Inline edit row — hidden by default *@
+                                <tr id="edit-@r.ReservationID" style="display:none;background:#f8fafc;">
+                                    <td colspan="6" style="padding:12px 16px;">
+                                        <form method="post" asp-page-handler="UpdateReservation"
+                                              style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="reservationId" value="@r.ReservationID" />
+                                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                                <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;">Date</label>
+                                                <input type="date" name="reservationDate"
+                                                       value="@r.ReservationDate.ToString("yyyy-MM-dd")"
+                                                       min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                                       class="act-select" style="width:160px;" required />
+                                            </div>
+                                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                                <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;">Tee time</label>
+                                                <input type="time" name="reservationTime"
+                                                       value="@r.ReservationTime.ToString(@"hh\:mm")"
+                                                       min="07:00" max="18:00" step="480"
+                                                       class="act-select" style="width:130px;" required />
+                                            </div>
+                                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                                <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;">Players</label>
+                                                <select name="numberOfPlayers" class="act-select" style="width:110px;">
+                                                    @for (int p = 1; p <= 4; p++)
+                                                    {
+                                                        <option value="@p" selected="@(r.NumberOfPlayers == p)">@p player@(p > 1 ? "s" : "")</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                            <div style="display:flex;gap:6px;padding-bottom:1px;">
+                                                <button type="submit" class="btn-act btn-update">Save</button>
+                                                <button type="button" class="btn-cancel"
+                                                        onclick="toggleEdit(@r.ReservationID)">Discard</button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+
+    </div>
 </div>
+
+<script>
+    function toggleEdit(id) {
+        const editRow = document.getElementById('edit-' + id);
+        const mainRow = document.getElementById('row-' + id);
+        const isOpen  = editRow.style.display !== 'none';
+        editRow.style.display = isOpen ? 'none' : 'table-row';
+        mainRow.style.background = isOpen ? '' : '#eff6ff';
+    }
+</script>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

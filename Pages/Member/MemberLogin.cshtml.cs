@@ -23,22 +23,25 @@ namespace ClubBAISTAutomation.Pages.Member
         [DataType(DataType.Password)]
         public string Password { get; set; }
 
+        public string ErrorMessage { get; set; } = "";
+
         public void OnGet() { }
 
         public IActionResult OnPost()
         {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
+            if (!ModelState.IsValid) return Page();
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                // Updated SQL to ensure we only log in 'Member' roles
-                string sql = @"SELECT A.MemberNumber, M.LevelID 
-                               FROM Accounts A 
-                               JOIN Member M ON A.MemberNumber = M.MemberNumber 
-                               WHERE A.Username = @U AND A.PasswordHash = @P AND A.Role = 'Member'";
+                // SECURITY: Role-based login — Member only
+                // BUSINESS RULE 6: IsActive = 1 — only active members can log in
+                string sql = @"SELECT A.MemberNumber, M.LevelID
+                               FROM   Accounts A
+                               JOIN   Member   M ON A.MemberNumber = M.MemberNumber
+                               WHERE  A.Username     = @U
+                                 AND  A.PasswordHash = @P
+                                 AND  A.Role         = 'Member'
+                                 AND  M.IsActive     = 1";
 
                 SqlCommand cmd = new SqlCommand(sql, conn);
                 cmd.Parameters.AddWithValue("@U", Username);
@@ -51,20 +54,20 @@ namespace ClubBAISTAutomation.Pages.Member
                     {
                         if (reader.Read())
                         {
-                            // 1. Extract values from the database
                             int memberNum = reader.GetInt32(0);
                             int levelId = reader.GetInt32(1);
 
-                            // 2. Store both in Session for Business Rule validation
+                            // Store in session for business rule checks throughout the app
                             HttpContext.Session.SetInt32("UserMemberNum", memberNum);
                             HttpContext.Session.SetInt32("UserLevelID", levelId);
 
-                            // 3. Redirect to Booking Page
                             return RedirectToPage("/Member/MemberDashboard");
                         }
                         else
                         {
-                            ModelState.AddModelError(string.Empty, "Invalid credentials or account not active.");
+                            // Deliberately vague — don't reveal whether account exists or is inactive
+                            ModelState.AddModelError(string.Empty,
+                                "Invalid credentials or account is not active.");
                             return Page();
                         }
                     }

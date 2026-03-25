@@ -1,38 +1,313 @@
-﻿
-@page
+﻿@page
 @model ClubBAISTAutomation.Pages.Staff.StaffLoginModel
 @{
     ViewData["Title"] = "Staff Login";
+    Layout = null;
 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Portal — Club BAIST</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-4">
-            <div class="card shadow">
-                <div class="card-header bg-secondary text-white text-center">
-                    <h4>Staff Portal Login</h4>
-                </div>
-                <div class="card-body">
-                    <form method="post">
-                        <div asp-validation-summary="All" class="text-danger small"></div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Username</label>
-                            <input asp-for="Username" class="form-control" placeholder="Enter username" required />
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Password</label>
-                            <input asp-for="Password" type="password" class="form-control" placeholder="Enter password" required />
-                        </div>
-                        
-                        <button type="submit" class="btn btn-secondary w-100">Login</button>
-                    </form>
-                </div>
-                <div class="card-footer text-center">
-                    <a asp-page="/Index" class="text-decoration-none small text-muted">Return to Home</a>
-                </div>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0e1117;
+            font-family: 'DM Sans', sans-serif;
+            padding: 1.5rem;
+        }
+
+            body::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                background-image: linear-gradient(rgba(29,49,100,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(29,49,100,0.07) 1px, transparent 1px);
+                background-size: 40px 40px;
+                pointer-events: none;
+                z-index: 0;
+            }
+
+        .panel {
+            width: 100%;
+            max-width: 390px;
+            position: relative;
+            z-index: 1;
+            animation: fadeUp 0.35s ease both;
+        }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 1.75rem;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #1a2744;
+            border: 1px solid #2d3f6e;
+            margin-bottom: 1rem;
+        }
+
+            .brand-mark svg {
+                width: 26px;
+                height: 26px;
+                stroke: #6b8cce;
+                stroke-width: 1.5;
+                fill: none;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+        .brand h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            color: #e8eaf0;
+            letter-spacing: 0.01em;
+            margin-bottom: 4px;
+        }
+
+        .brand p {
+            font-size: 0.72rem;
+            color: #4a5568;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: #13181f;
+            border: 1px solid #1e2530;
+            border-radius: 18px;
+            padding: 2rem 2rem 1.75rem;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #0a1220;
+            border: 1px solid #1a2540;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            color: #3a5080;
+            letter-spacing: 0.04em;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1a3a6a;
+            flex-shrink: 0;
+        }
+
+        .badge-wrap {
+            text-align: center;
+        }
+
+        .error-box {
+            background: #1a0f0f;
+            border: 1px solid #3a1a1a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 1.25rem;
+            font-size: 0.8rem;
+            color: #c0625a;
+            line-height: 1.6;
+        }
+
+        .field {
+            margin-bottom: 1.25rem;
+        }
+
+            .field label {
+                display: block;
+                font-size: 0.7rem;
+                font-weight: 500;
+                color: #6b7a99;
+                letter-spacing: 0.07em;
+                text-transform: uppercase;
+                margin-bottom: 7px;
+            }
+
+            .field input {
+                width: 100%;
+                background: #0e1117;
+                border: 1px solid #1e2530;
+                border-radius: 8px;
+                padding: 11px 14px;
+                font-size: 0.875rem;
+                color: #c8cfe0;
+                font-family: 'DM Sans', sans-serif;
+                transition: border-color 0.2s, box-shadow 0.2s;
+            }
+
+                .field input::placeholder {
+                    color: #2a3344;
+                }
+
+                .field input:focus {
+                    outline: none;
+                    border-color: #2d4a8a;
+                    box-shadow: 0 0 0 3px rgba(45,74,138,0.18);
+                }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #1a3170;
+            border: 1px solid #2d4a8a;
+            border-radius: 8px;
+            color: #93b4f5;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            margin-top: 0.25rem;
+        }
+
+            .btn-submit:hover {
+                background: #1f3d8a;
+                border-color: #3d5faa;
+                color: #b8d0ff;
+            }
+
+            .btn-submit:active {
+                transform: scale(0.99);
+            }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #1a2030;
+            margin: 1.5rem 0 1.25rem;
+        }
+
+        .card-footer {
+            text-align: center;
+            font-size: 0.78rem;
+            color: #2a3a55;
+        }
+
+            .card-footer a {
+                color: #4a6499;
+                text-decoration: none;
+                transition: color 0.15s;
+            }
+
+                .card-footer a:hover {
+                    color: #93b4f5;
+                }
+
+        @@media (max-width: 420px) {
+            .card {
+                padding: 1.5rem 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel">
+
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                </svg>
             </div>
+            <h1>Club BAIST</h1>
+            <p>Staff Portal</p>
+        </div>
+
+        <div class="card">
+
+            <div class="badge-wrap">
+                <span class="badge-pill">
+                    <span class="badge-dot"></span>
+                    Restricted access — authorised personnel only
+                </span>
+            </div>
+
+            @* Validation / error summary *@
+            @{
+                var errors = ViewData.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrEmpty(m))
+                .ToList();
+            }
+            @if (errors.Any())
+            {
+                <div class="error-box">
+                    @foreach (var err in errors)
+                    {
+                        <div>@err</div>
+                    }
+                </div>
+            }
+
+            <form method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="field">
+                    <label asp-for="Username">Username</label>
+                    <input asp-for="Username"
+                           placeholder="staff.username"
+                           autocomplete="username"
+                           autofocus />
+                </div>
+
+                <div class="field">
+                    <label asp-for="Password">Password</label>
+                    <input asp-for="Password"
+                           type="password"
+                           placeholder="••••••••"
+                           autocomplete="current-password" />
+                </div>
+
+                <button type="submit" class="btn-submit">Sign in to portal</button>
+            </form>
+
+            <hr class="divider" />
+
+            <div class="card-footer">
+                <a asp-page="/Index">Return to home</a>
+            </div>
+
         </div>
     </div>
-</div>
+</body>
+</html>

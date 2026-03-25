@@ -1,0 +1,204 @@
+﻿
+@page
+@model ClubBAISTAutomation.Pages.Member.HandicapIndexModel
+@{
+    ViewData["Title"] = "Handicap Index";
+    Layout = "_Layout";
+}
+
+<style>
+    .hcp-page { max-width: 860px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+
+    .page-header { display: flex; align-items: center; justify-content: space-between;
+                   flex-wrap: wrap; gap: 12px; margin-bottom: 1.75rem; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 600; color: #1a1a1a; margin: 0; }
+    .page-header p  { font-size: 0.85rem; color: #6b7280; margin: 3px 0 0; }
+
+    .btn-back { display: inline-flex; align-items: center; gap: 6px; background: transparent;
+                border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 14px;
+                font-size: 0.8rem; color: #6b7280; text-decoration: none; }
+    .btn-back:hover { background: #f9fafb; color: #374151; }
+
+    /* Big handicap card */
+    .hcp-hero { background: #1e3a5f; border-radius: 16px; padding: 2rem 2.5rem;
+                display: flex; align-items: center; gap: 2rem; margin-bottom: 1.5rem;
+                flex-wrap: wrap; }
+    .hcp-number { font-size: 4rem; font-weight: 700; color: #fff; line-height: 1; }
+    .hcp-number span { font-size: 1.2rem; font-weight: 400; color: #93b4f5; margin-left: 6px; }
+    .hcp-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em;
+                 color: #6b8cce; margin-bottom: 4px; }
+    .hcp-sub   { font-size: 0.82rem; color: #93b4f5; line-height: 1.6; }
+
+    .hcp-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+                 margin-left: auto; }
+    .hcp-stat  { background: rgba(255,255,255,0.08); border-radius: 10px;
+                 padding: 0.85rem 1rem; }
+    .hcp-stat .lbl { font-size: 0.68rem; color: #6b8cce; text-transform: uppercase;
+                     letter-spacing: 0.07em; margin-bottom: 4px; }
+    .hcp-stat .val { font-size: 1.3rem; font-weight: 600; color: #fff; }
+
+    /* WHS info box */
+    .whs-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+               padding: 0.8rem 1rem; font-size: 0.8rem; color: #1e40af;
+               margin-bottom: 1.5rem; line-height: 1.6; }
+    .whs-box strong { display: block; margin-bottom: 3px; }
+
+    /* Table */
+    .card-section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+                    padding: 1.25rem 1.5rem; }
+    .section-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+                     text-transform: uppercase; color: #9ca3af; margin-bottom: 1rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th { text-align: left; padding: 8px 12px; font-size: 0.7rem; font-weight: 600;
+         text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;
+         border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; color: #374151;
+         vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fafb; }
+
+    /* Best 8 highlight */
+    tr.best8 td { background: #f0fdf4; }
+    tr.best8:hover td { background: #dcfce7; }
+    .best8-badge { display: inline-block; background: #dcfce7; color: #166534;
+                   font-size: 0.68rem; font-weight: 600; padding: 2px 8px;
+                   border-radius: 20px; margin-left: 6px; }
+
+    .tee-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+               margin-right: 5px; vertical-align: middle; }
+
+    .diff-val { font-weight: 600; }
+    .diff-val.low  { color: #16a34a; }
+    .diff-val.high { color: #dc2626; }
+
+    .empty-state { text-align: center; padding: 3rem; color: #9ca3af; font-size: 0.875rem; }
+
+    @@media (max-width: 600px) {
+        .hcp-hero  { flex-direction: column; }
+        .hcp-stats { grid-template-columns: repeat(3,1fr); margin-left: 0; width: 100%; }
+        .hcp-number { font-size: 3rem; }
+    }
+</style>
+
+<div class="hcp-page">
+
+    <div class="page-header">
+        <div>
+            <h2>Handicap Index</h2>
+            <p>@Model.MemberName — last 20 rounds, best 8 used in calculation</p>
+        </div>
+        <a asp-page="/Member/MemberDashboard" class="btn-back">&#8592; Dashboard</a>
+    </div>
+
+    @* ── Big handicap card ── *@
+    <div class="hcp-hero">
+        <div>
+            <div class="hcp-label">Current handicap index</div>
+            <div class="hcp-number">
+                @(Model.HandicapIndex > 0 ? Model.HandicapIndex.ToString("F1") : "N/A")
+                <span>HCP</span>
+            </div>
+            <div class="hcp-sub">
+                World Handicap System (WHS)<br />
+                Average of best 8 differentials from last 20 rounds
+            </div>
+        </div>
+
+        <div class="hcp-stats">
+            <div class="hcp-stat">
+                <div class="lbl">Rounds recorded</div>
+                <div class="val">@Model.Rounds.Count</div>
+            </div>
+            <div class="hcp-stat">
+                <div class="lbl">Best differential</div>
+                <div class="val">
+                    @(Model.Rounds.Any()
+                        ? Model.Rounds.Min(r => r.HandicapDifferential).ToString("F1")
+                        : "—")
+                </div>
+            </div>
+            <div class="hcp-stat">
+                <div class="lbl">Used in index</div>
+                <div class="val">@Model.Rounds.Count(r => r.UsedInIndex) of @Model.Rounds.Count</div>
+            </div>
+        </div>
+    </div>
+
+    @* ── WHS formula info ── *@
+    <div class="whs-box">
+        <strong>How your handicap is calculated (WHS)</strong>
+        Differential = (Gross Score − Course Rating) × 113 ÷ Slope Rating &nbsp;·&nbsp;
+        Index = Average of your <strong>best 8</strong> differentials from your last 20 rounds.
+        Rows highlighted in green are the rounds used in your current index.
+    </div>
+
+    @* ── Rounds table ── *@
+    <div class="card-section">
+        <div class="section-label">Round history — last 20 rounds</div>
+
+        @if (!Model.Rounds.Any())
+        {
+            <div class="empty-state">
+                No rounds recorded yet. Submit a scorecard from your dashboard to start tracking your handicap.
+            </div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Course</th>
+                        <th>Tee</th>
+                        <th>Rating / Slope</th>
+                        <th>Gross</th>
+                        <th>Differential</th>
+                        <th>Used in index</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int rowNum = 1; }
+                    @foreach (var r in Model.Rounds)
+                    {
+                        string teeHex = r.TeeColor switch
+                        {
+                            "Blue"  => "#3b82f6",
+                            "White" => "#e5e7eb",
+                            "Red"   => "#ef4444",
+                            _       => "#d1d5db"
+                        };
+                        string diffClass = r.HandicapDifferential < 0 ? "diff-val low"
+                                         : r.HandicapDifferential > 20 ? "diff-val high"
+                                         : "diff-val";
+                        <tr class="@(r.UsedInIndex ? "best8" : "")">
+                            <td style="color:#9ca3af;font-size:0.75rem;">@rowNum</td>
+                            <td>@r.DatePlayed.ToString("MMM d, yyyy")</td>
+                            <td style="font-weight:500;">@r.CourseName</td>
+                            <td>
+                                <span class="tee-dot" style="background:@teeHex;border:1px solid #d1d5db;"></span>
+                                @r.TeeColor
+                            </td>
+                            <td style="color:#6b7280;">@r.CourseRating / @r.SlopeRating</td>
+                            <td style="font-weight:600;">@r.TotalGrossScore</td>
+                            <td><span class="@diffClass">@r.HandicapDifferential.ToString("F1")</span></td>
+                            <td>
+                                @if (r.UsedInIndex)
+                                {
+                                    <span class="best8-badge">&#10003; Best 8</span>
+                                }
+                                else
+                                {
+                                    <span style="color:#9ca3af;font-size:0.78rem;">—</span>
+                                }
+                            </td>
+                        </tr>
+                        rowNum++;
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+</div>

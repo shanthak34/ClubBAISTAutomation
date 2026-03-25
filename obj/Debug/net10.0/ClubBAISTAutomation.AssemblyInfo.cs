@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ClubBAISTAutomation")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+47c303dbf568c8b290712c5c263ba0e1d37c5753")]
 [assembly: System.Reflection.AssemblyProductAttribute("ClubBAISTAutomation")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ClubBAISTAutomation")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

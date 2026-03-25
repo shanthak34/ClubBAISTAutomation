@@ -134,3 +134,4 @@ C:\Users\Shantha\source\repos\ClubBAISTAutomation\obj\Debug\net10.0\refint\ClubB
 C:\Users\Shantha\source\repos\ClubBAISTAutomation\obj\Debug\net10.0\ClubBAISTAutomation.pdb
 C:\Users\Shantha\source\repos\ClubBAISTAutomation\obj\Debug\net10.0\ClubBAISTAutomation.genruntimeconfig.cache
 C:\Users\Shantha\source\repos\ClubBAISTAutomation\obj\Debug\net10.0\ref\ClubBAISTAutomation.dll
+C:\Users\Shantha\source\repos\ClubBAISTAutomation\obj\Debug\net10.0\ClubBAISTAutomation.sourcelink.json

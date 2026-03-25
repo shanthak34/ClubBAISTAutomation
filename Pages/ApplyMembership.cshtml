@@ -1,104 +1,543 @@
-﻿
-@page
-@model ApplyMembershipModel
+﻿@page
+@model ClubBAISTAutomation.Pages.ApplyMembershipModel
 @{
-    ViewData["Title"] = "Membership Application";
+    ViewData["Title"] = "Apply for Membership";
+    Layout = "_Layout";
+
+    // Membership types with costs from the spec
+    var membershipOptions = new[]
+    {
+        new { Value = "Gold - Shareholder",   Label = "Gold — Shareholder",              Cost = 3000m,  Note = "Includes $1,000 share + $10,000 entrance fee (4 payments of $2,500)" },
+        new { Value = "Gold - Associate",     Label = "Gold — Associate",                Cost = 4500m,  Note = "Includes $1,000 share + $10,000 entrance fee (4 payments of $2,500)" },
+        new { Value = "Silver - Spouse",      Label = "Silver — Shareholder Spouse",     Cost = 2000m,  Note = "Annual fee" },
+        new { Value = "Silver - AssSpouse",   Label = "Silver — Associate Spouse",       Cost = 2500m,  Note = "Annual fee" },
+        new { Value = "Bronze - PeeWee",      Label = "Bronze — Pee Wee (ages 6–11)",   Cost = 250m,   Note = "Dependent annual fee" },
+        new { Value = "Bronze - Junior",      Label = "Bronze — Junior (ages 12–17)",   Cost = 500m,   Note = "Dependent annual fee" },
+        new { Value = "Bronze - Intermediate",Label = "Bronze — Intermediate (18–24)",  Cost = 1000m,  Note = "Dependent annual fee" },
+        new { Value = "Copper - Social",      Label = "Copper — Social (no golf)",      Cost = 100m,   Note = "No golf privileges. Annual fee." },
+    };
 }
 
-<div class="container mt-4">
-    <h2 class="text-primary border-bottom pb-2">Club BAIST - Membership Application</h2>
-    
-    <form method="post" class="shadow p-4 rounded bg-light">
-        <h5 class="fw-bold mb-3">Personal Information</h5>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label">First Name</label>
-                <input asp-for="NewApp.FirstName" class="form-control" required />
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Last Name</label>
-                <input asp-for="NewApp.LastName" class="form-control" required />
-            </div>
-            <div class="col-md-12">
-                <label class="form-label">Address</label>
-                <input asp-for="NewApp.Address" class="form-control" placeholder="123 Street Ave" required />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Postal Code</label>
-                <input asp-for="NewApp.PostalCode" class="form-control" placeholder="T6G 2R3" required />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Phone</label>
-                <input asp-for="NewApp.Phone" class="form-control" type="tel" required />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Date of Birth</label>
-                <input asp-for="NewApp.DateOfBirth" class="form-control" type="date" required />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Email</label>
-                <input asp-for="NewApp.Email" class="form-control" type="email" required />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Occupation</label>
-                <input asp-for="NewApp.Occupation" class="form-control" type="text" required />
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Company Name</label>
-                <input asp-for="NewApp.CompanyName" class="form-control" type="text" required />
-            </div>
-            
+<style>
+    .apply-page {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+        .page-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+    .alert-success {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 1.25rem;
+        font-size: 0.875rem;
+    }
+
+    .alert-danger {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 1.25rem;
+        font-size: 0.875rem;
+    }
+
+    /* Form sections */
+    .form-section {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .form-section-title {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9ca3af;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .form-section-title::after {
+            content: '';
+            flex: 1;
+            height: 0.5px;
+            background: #e5e7eb;
+        }
+
+    .field-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+    }
+
+        .field-grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .field-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .field-grid.cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+        .field label {
+            font-size: 0.78rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .field input, .field select {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            color: #111827;
+            background: #fff;
+            width: 100%;
+        }
+
+            .field input:focus, .field select:focus {
+                outline: none;
+                border-color: #2563eb;
+                box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+            }
+
+            .field input.error, .field select.error {
+                border-color: #ef4444;
+            }
+
+    .field-hint {
+        font-size: 0.72rem;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+
+    .field-error {
+        font-size: 0.72rem;
+        color: #ef4444;
+        margin-top: 2px;
+    }
+
+    /* Cost display */
+    .cost-display {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .cost-amount {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1e3a5f;
+    }
+
+    .cost-label {
+        font-size: 0.75rem;
+        color: #9ca3af;
+    }
+
+    .cost-note {
+        font-size: 0.72rem;
+        color: #6b7280;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    /* Sponsor autocomplete */
+    .sponsor-wrap {
+        position: relative;
+    }
+
+        .sponsor-wrap input {
+            width: 100%;
+        }
+
+    .autocomplete-list {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        z-index: 100;
+        max-height: 200px;
+        overflow-y: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        display: none;
+    }
+
+        .autocomplete-list.open {
+            display: block;
+        }
+
+    .autocomplete-item {
+        padding: 9px 14px;
+        font-size: 0.82rem;
+        color: #374151;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 0.5px solid #f1f5f9;
+    }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover {
+            background: #f8fafc;
+        }
+
+        .autocomplete-item .years {
+            font-size: 0.72rem;
+            color: #9ca3af;
+        }
+
+    .sponsor-resolved {
+        display: none;
+        font-size: 0.72rem;
+        color: #16a34a;
+        margin-top: 4px;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .sponsor-resolved.show {
+            display: flex;
+        }
+
+    /* Rules info box */
+    .rules-box {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        font-size: 0.78rem;
+        color: #1e40af;
+        line-height: 1.6;
+        margin-bottom: 1.25rem;
+    }
+
+        .rules-box ul {
+            margin: 6px 0 0 1rem;
+        }
+
+    /* Submit */
+    .btn-submit {
+        width: 100%;
+        padding: 13px;
+        background: #1e3a5f;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+        .btn-submit:hover {
+            background: #162d4a;
+        }
+
+    .privacy-note {
+        font-size: 0.72rem;
+        color: #9ca3af;
+        text-align: center;
+        margin-top: 1rem;
+        line-height: 1.6;
+    }
+
+    @@media (max-width: 600px) {
+        .field-grid.cols-3, .field-grid.cols-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="apply-page">
+
+    <div class="page-header">
+        <h2>Membership Application</h2>
+        <p>Club BAIST — applications are reviewed monthly by the membership committee.</p>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert-danger">
+            <strong>Please fix the following:</strong>
+            <ul style="margin:6px 0 0 1rem;">
+                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@err.ErrorMessage</li>
+                }
+            </ul>
         </div>
+    }
 
-        <hr class="my-4" />
+    <form method="post" id="appForm">
+        @Html.AntiForgeryToken()
 
-        <h5 class="fw-bold mb-3">Membership Type Selection</h5>
-        <div class="row">
-            <div class="col-md-8">
-                <label class="form-label">Choose your level</label>
-                <select asp-for="NewApp.MembershipTypeApplied" class="form-select" id="membershipSelect" onchange="updateCost()">
-                    <option value="" disabled selected>Select a Type...</option>
-                    <option value="Gold - Shareholder" data-price="3000">Gold Shareholder - $3,000.00</option>
-                    <option value="Gold - Associate" data-price="4500">Gold Associate - $4,500.00</option>
-                    <option value="Silver - Spouse" data-price="2000">Silver Shareholder Spouse - $2,000.00</option>
-                    <option value="Bronze - Junior" data-price="500">Bronze Junior (12-17) - $500.00</option>
-                </select>
+        @* ── SECTION 1: Personal information ── *@
+        <div class="form-section">
+            <div class="form-section-title">Personal information</div>
+            <div class="field-grid cols-2" style="margin-bottom:1rem;">
+                <div class="field">
+                    <label asp-for="NewApp.FirstName">First name</label>
+                    <input asp-for="NewApp.FirstName" placeholder="Jane" required />
+                </div>
+                <div class="field">
+                    <label asp-for="NewApp.LastName">Last name</label>
+                    <input asp-for="NewApp.LastName" placeholder="Smith" required />
+                </div>
             </div>
-            <div class="col-md-4">
-                <label class="form-label">Base Cost (Excl. GST)</label>
-                <div class="input-group">
-                    <span class="input-group-text">$</span>
-                    <input asp-for="NewApp.BaseCost" class="form-control bg-white" id="costDisplay" readonly />
+            <div class="field-grid cols-1" style="margin-bottom:1rem;">
+                <div class="field">
+                    <label asp-for="NewApp.Address">Street address</label>
+                    <input asp-for="NewApp.Address" placeholder="123 Fairway Drive" required />
+                </div>
+            </div>
+            <div class="field-grid cols-3" style="margin-bottom:1rem;">
+                <div class="field">
+                    <label asp-for="NewApp.PostalCode">Postal code</label>
+                    <input asp-for="NewApp.PostalCode" placeholder="T6G 2R3" required />
+                </div>
+                <div class="field">
+                    <label asp-for="NewApp.Phone">Phone</label>
+                    <input asp-for="NewApp.Phone" type="tel" placeholder="780-555-0100" required />
+                </div>
+                <div class="field">
+                    <label asp-for="NewApp.Email">Email</label>
+                    <input asp-for="NewApp.Email" type="email" placeholder="jane@email.com" required />
+                    <span class="field-hint">Monthly statements sent via email.</span>
+                </div>
+            </div>
+            <div class="field-grid cols-3">
+                <div class="field">
+                    <label asp-for="NewApp.DateOfBirth">Date of birth</label>
+                    <input asp-for="NewApp.DateOfBirth" type="date"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                </div>
+                <div class="field">
+                    <label asp-for="NewApp.Occupation">Occupation</label>
+                    <input asp-for="NewApp.Occupation" placeholder="e.g. Engineer" required />
+                </div>
+                <div class="field">
+                    <label asp-for="NewApp.CompanyName">Company name</label>
+                    <input asp-for="NewApp.CompanyName" placeholder="e.g. Acme Corp" />
                 </div>
             </div>
         </div>
 
-        <hr class="my-4" />
-
-        <h5 class="fw-bold mb-3">Shareholder Sponsorship</h5>
-        <p class="text-muted small">Must be sponsored by two existing shareholders in good standing.</p>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label">Sponsor 1 Member #</label>
-                <input asp-for="NewApp.Sponsor1MemberNumber" class="form-control" placeholder="e.g. 1000" required />
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Sponsor 2 Member #</label>
-                <input asp-for="NewApp.Sponsor2MemberNumber" class="form-control" placeholder="e.g. 1001" required />
+        @* ── SECTION 2: Membership type ── *@
+        <div class="form-section">
+            <div class="form-section-title">Membership type</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start;">
+                <div class="field">
+                    <label asp-for="NewApp.MembershipTypeApplied">Select your level</label>
+                    <select asp-for="NewApp.MembershipTypeApplied"
+                            id="membershipSelect" onchange="updateCost()" required>
+                        <option value="">Choose a type...</option>
+                        @foreach (var opt in membershipOptions)
+                        {
+                            <option value="@opt.Value"
+                                    data-cost="@opt.Cost"
+                                    data-note="@opt.Note">
+                                @opt.Label — $@opt.Cost.ToString("N0")
+                            </option>
+                        }
+                    </select>
+                    <span class="field-hint">All fees exclude GST. 10% penalty on overdue balances.</span>
+                </div>
+                <div>
+                    <div class="cost-display">
+                        <span class="cost-amount" id="costAmount">—</span>
+                        <span class="cost-label" id="costLabel">select a type</span>
+                    </div>
+                    <div class="cost-note" id="costNote"></div>
+                    <input asp-for="NewApp.BaseCost" type="hidden" id="baseCostHidden" />
+                </div>
             </div>
         </div>
 
-        <div class="mt-5">
-            <button type="submit" class="btn btn-success btn-lg w-100">Submit Application</button>
+        @* ── SECTION 3: Sponsorship ── *@
+        <div class="form-section">
+            <div class="form-section-title">Shareholder sponsorship</div>
+
+            <div class="rules-box">
+                <strong>Sponsorship requirements</strong>
+                <ul>
+                    <li>Must be sponsored by <strong>two existing shareholder members</strong></li>
+                    <li>Each sponsor must have been a member for <strong>at least 5 years</strong> and be in good standing</li>
+                    <li>Each shareholder may sponsor a maximum of <strong>2 applicants per year</strong></li>
+                </ul>
+            </div>
+
+            <div class="field-grid cols-2">
+                @* Sponsor 1 *@
+                <div class="field">
+                    <label>Sponsor 1 — full name</label>
+                    <div class="sponsor-wrap">
+                        <input type="text" id="sponsor1Input" name="Sponsor1Name"
+                               value="@Model.Sponsor1Name"
+                               placeholder="e.g. John Smith"
+                               autocomplete="off"
+                               oninput="sponsorSearch(this, 'list1', 'resolved1', 'hidden1')" required />
+                        <div class="autocomplete-list" id="list1"></div>
+                    </div>
+                    <div class="sponsor-resolved" id="resolved1">
+                        &#10003; Eligible shareholder found
+                    </div>
+                    <input type="hidden" id="hidden1" name="NewApp.Sponsor1MemberNumber" value="0" />
+                    @if (ViewData.ModelState["Sponsor1Name"]?.Errors.Count > 0)
+                    {
+                        <span class="field-error">@ViewData.ModelState["Sponsor1Name"]!.Errors[0].ErrorMessage</span>
+                    }
+                </div>
+
+                @* Sponsor 2 *@
+                <div class="field">
+                    <label>Sponsor 2 — full name</label>
+                    <div class="sponsor-wrap">
+                        <input type="text" id="sponsor2Input" name="Sponsor2Name"
+                               value="@Model.Sponsor2Name"
+                               placeholder="e.g. Mary Jones"
+                               autocomplete="off"
+                               oninput="sponsorSearch(this, 'list2', 'resolved2', 'hidden2')" required />
+                        <div class="autocomplete-list" id="list2"></div>
+                    </div>
+                    <div class="sponsor-resolved" id="resolved2">
+                        &#10003; Eligible shareholder found
+                    </div>
+                    <input type="hidden" id="hidden2" name="NewApp.Sponsor2MemberNumber" value="0" />
+                    @if (ViewData.ModelState["Sponsor2Name"]?.Errors.Count > 0)
+                    {
+                        <span class="field-error">@ViewData.ModelState["Sponsor2Name"]!.Errors[0].ErrorMessage</span>
+                    }
+                </div>
+            </div>
         </div>
+
+        @* ── Submit ── *@
+        <button type="submit" class="btn-submit">Submit application</button>
+
+        <p class="privacy-note">
+            Information provided is used solely for membership purposes and will not be shared
+            without your written permission, in accordance with Club BAIST's privacy policy.
+        </p>
+
     </form>
 </div>
 
 <script>
+    // ── Cost display ──────────────────────────────────────────────────────────
     function updateCost() {
-        var select = document.getElementById("membershipSelect");
-        var costInput = document.getElementById("costDisplay");
-        var price = select.options[select.selectedIndex].getAttribute("data-price");
-        costInput.value = price;
+        const sel  = document.getElementById('membershipSelect');
+        const opt  = sel.options[sel.selectedIndex];
+        const cost = opt.dataset.cost;
+        const note = opt.dataset.note;
+
+        document.getElementById('costAmount').textContent  = cost ? '$' + Number(cost).toLocaleString() : '—';
+        document.getElementById('costLabel').textContent   = cost ? 'excl. GST' : 'select a type';
+        document.getElementById('costNote').textContent    = note || '';
+        document.getElementById('baseCostHidden').value    = cost || '';
     }
+
+    // ── Sponsor autocomplete ──────────────────────────────────────────────────
+    let searchTimer = null;
+
+    function sponsorSearch(input, listId, resolvedId, hiddenId) {
+        const list     = document.getElementById(listId);
+        const resolved = document.getElementById(resolvedId);
+        const hidden   = document.getElementById(hiddenId);
+
+        // Clear resolved state when user edits
+        resolved.classList.remove('show');
+        hidden.value = '0';
+        list.innerHTML = '';
+        list.classList.remove('open');
+
+        const query = input.value.trim();
+        if (query.length < 2) return;
+
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(async () => {
+            const res  = await fetch(`?handler=SearchSponsor&name=${encodeURIComponent(query)}`);
+            const data = await res.json();
+
+            list.innerHTML = '';
+            if (data.length === 0) {
+                list.innerHTML = '<div class="autocomplete-item" style="color:#9ca3af;cursor:default;">No eligible sponsors found</div>';
+            } else {
+                data.forEach(s => {
+                    const item = document.createElement('div');
+                    item.className = 'autocomplete-item';
+                    item.innerHTML = `<span>${s.fullName}</span><span class="years">${s.years} yrs</span>`;
+                    item.addEventListener('click', () => {
+                        input.value  = s.fullName;
+                        hidden.value = s.memberNumber;
+                        resolved.classList.add('show');
+                        list.classList.remove('open');
+                    });
+                    list.appendChild(item);
+                });
+            }
+            list.classList.add('open');
+        }, 280);
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.sponsor-wrap')) {
+            document.querySelectorAll('.autocomplete-list').forEach(l => l.classList.remove('open'));
+        }
+    });
+
+    // Init cost if form re-rendered after validation error
+    if (document.getElementById('membershipSelect').value) updateCost();
 </script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

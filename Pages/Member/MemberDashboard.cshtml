@@ -2,214 +2,970 @@
 @model ClubBAISTAutomation.Pages.Member.MemberDashboardModel
 @{
     ViewData["Title"] = "Member Dashboard";
+    Layout = "_Layout";
+    int[] holePars = { 4, 5, 3, 4, 4, 4, 4, 5, 4, 4, 4, 3, 5, 4, 4, 3, 5, 4 };
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <div>
-            <h2 class="text-primary mb-0">Member Portal</h2>
-            <p class="text-muted mb-0">Manage your tee times and scoring</p>
-        </div>
-        <a asp-page="/Member/Logout" class="btn btn-outline-danger">
-            <i class="bi bi-box-arrow-right"></i> Logout
-        </a>
-    </div>
-
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+<style>
+    .dash {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
     }
 
-    <div class="row">
-        <div class="col-lg-3 mb-4">
-            <div class="card border-0 shadow-sm bg-primary text-white mb-3">
-                <div class="card-body text-center py-4">
-                    <h6 class="text-uppercase small fw-bold mb-2">Handicap Index</h6>
-                    <h1 class="display-4 fw-bold mb-0">@Model.CurrentHandicap.ToString("F1")</h1>
-                    <small class="opacity-75">Updated Today</small>
-                </div>
-            </div>
+    .dash-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.75rem;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
 
-            <div class="card border-0 shadow-sm">
-                <div class="card-body">
-                    <h6 class="fw-bold mb-3">Quick Links</h6>
-                    <ul class="list-unstyled mb-0">
-                        <li class="mb-2"><i class="bi bi-info-circle me-2"></i> Club Rules</li>
-                        <li class="mb-2"><i class="bi bi-map me-2"></i> Course Map</li>
-                        <li><i class="bi bi-telephone me-2"></i> Contact Pro Shop</li>
-                    </ul>
-                </div>
-            </div>
+        .dash-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 0;
+        }
+
+        .dash-header p {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin: 2px 0 0;
+        }
+
+    .level-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 14px;
+        border-radius: 20px;
+        letter-spacing: 0.04em;
+    }
+
+    .badge-gold {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-silver {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .badge-bronze {
+        background: #fdf4ec;
+        color: #92400e;
+    }
+
+    .alert-success {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        color: #166534;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+    }
+
+    .alert-danger {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+    }
+
+    .stat-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+    }
+
+        .stat-card .lbl {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .val {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: #1e3a5f;
+        }
+
+    .card-section {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .section-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9ca3af;
+        margin-bottom: 1rem;
+    }
+
+    .field-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 1rem;
+    }
+
+    .field label {
+        display: block;
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+        width: 100%;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 0.45rem 0.65rem;
+        font-size: 0.875rem;
+        color: #111827;
+        background: #fff;
+    }
+
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+    .field-error {
+        font-size: 0.75rem;
+        color: #ef4444;
+        margin-top: 3px;
+    }
+
+    .hours-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.8rem;
+        color: #1e40af;
+        margin-bottom: 1rem;
+    }
+
+        .hours-info strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+    .res-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+
+        .res-table th {
+            text-align: left;
+            padding: 8px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .res-table td {
+            padding: 10px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #374151;
+        }
+
+        .res-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .res-table tr:hover td {
+            background: #f9fafb;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: #9ca3af;
+        font-size: 0.875rem;
+    }
+
+    .btn-primary {
+        background: #1e3a5f;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 0.55rem 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+        .btn-primary:hover {
+            background: #162d4a;
+        }
+
+    .btn-danger {
+        background: transparent;
+        border: 1px solid #fca5a5;
+        color: #dc2626;
+        border-radius: 6px;
+        padding: 4px 12px;
+        font-size: 0.78rem;
+        cursor: pointer;
+    }
+
+        .btn-danger:hover {
+            background: #fef2f2;
+        }
+
+    .btn-edit-m {
+        background: transparent;
+        border: 1px solid #93c5fd;
+        color: #1d4ed8;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+        cursor: pointer;
+    }
+
+        .btn-edit-m:hover {
+            background: #eff6ff;
+        }
+
+    .btn-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 1rem;
+    }
+
+    .gold-gate {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        padding: 0.85rem 1rem;
+        font-size: 0.85rem;
+        color: #92400e;
+    }
+
+    /* ── Scorecard hole grid ── */
+    .sc-nine-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #9ca3af;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .sc-nine-label::after {
+            content: '';
+            flex: 1;
+            height: 0.5px;
+            background: #e5e7eb;
+        }
+
+    .sc-hole-grid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 6px;
+        margin-bottom: 1rem;
+    }
+
+    .sc-hole-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .sc-hole-num {
+        font-size: 10px;
+        color: #9ca3af;
+        font-weight: 500;
+    }
+
+    .sc-hole-par {
+        font-size: 10px;
+        color: #c4c4c4;
+    }
+
+    .sc-hole-inp {
+        width: 100%;
+        aspect-ratio: 1;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #111827;
+        padding: 0;
+        -moz-appearance: textfield;
+    }
+
+        .sc-hole-inp::-webkit-outer-spin-button,
+        .sc-hole-inp::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .sc-hole-inp:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37,99,235,0.13);
+            background: #fff;
+        }
+
+        .sc-hole-inp.eagle {
+            background: #E1F5EE;
+            border-color: #1D9E75;
+            color: #085041;
+        }
+
+        .sc-hole-inp.birdie {
+            background: #EAF3DE;
+            border-color: #639922;
+            color: #27500A;
+        }
+
+        .sc-hole-inp.par {
+            background: #fff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .sc-hole-inp.bogey {
+            background: #FAEEDA;
+            border-color: #BA7517;
+            color: #633806;
+        }
+
+        .sc-hole-inp.double {
+            background: #FCEBEB;
+            border-color: #E24B4A;
+            color: #791F1F;
+        }
+
+    .sc-subtotal {
+        width: 100%;
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e3a5f;
+        background: #f1f5f9;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .sc-legend {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+
+    .sc-leg-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        color: #6b7280;
+    }
+
+    .sc-leg-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+
+    .sc-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+        margin-bottom: 1.25rem;
+    }
+
+    @@media (max-width: 600px) {
+        .dash-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .sc-hole-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+    }
+</style>
+
+<div class="dash">
+
+    @* ── Header ── *@
+    <div class="dash-header">
+        <div>
+            <h2>Welcome, @Model.MemberName</h2>
+            <p>Manage your tee times and track your handicap index.</p>
         </div>
+        @{
+            string badgeClass = Model.MemberLevel switch
+            {
+                        "Gold" => "badge-gold",
+                        "Silver" => "badge-silver",
+                _ => "badge-bronze"
+            };
+        }
+        <span class="level-badge @badgeClass">@Model.MemberLevel Member</span>
+    </div>
 
-        <div class="col-lg-9">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white p-0">
-                    <ul class="nav nav-tabs nav-fill border-bottom-0" id="memberTab" role="tablist">
-                        <li class="nav-item">
-                            <button class="nav-link active py-3 fw-bold" id="booking-tab" data-bs-toggle="tab" data-bs-target="#booking" type="button" role="tab">
-                                <i class="bi bi-calendar-event me-2"></i>Book Tee Time
-                            </button>
-                        </li>
-                        <li class="nav-item">
-                            <button class="nav-link py-3 fw-bold text-info" id="list-tab" data-bs-toggle="tab" data-bs-target="#list" type="button" role="tab">
-                                <i class="bi bi-list-check me-2"></i>My Schedule
-                            </button>
-                        </li>
-                        @if (HttpContext.Session.GetInt32("UserLevelID") == 1)
-                        {
-                            <li class="nav-item">
-                                <button class="nav-link py-3 fw-bold text-warning" id="standing-tab" data-bs-toggle="tab" data-bs-target="#standing" type="button" role="tab">
-                                    <i class="bi bi-star-fill me-2"></i>Standing Request
-                                </button>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <button class="nav-link py-3 fw-bold text-success" id="score-tab" data-bs-toggle="tab" data-bs-target="#score" type="button" role="tab">
-                                <i class="bi bi-trophy me-2"></i>Record Score
-                            </button>
-                        </li>
-                    </ul>
+    @* ── Flash messages ── *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success">&#10003; @TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert-danger">&#9888; @TempData["ErrorMessage"]</div>
+    }
+
+    @* ── Stat cards ── *@
+    <div class="stat-row">
+        <div class="stat-card">
+            <div class="lbl">Handicap index</div>
+            <div class="val">@(Model.CurrentHandicap > 0 ? Model.CurrentHandicap.ToString("F1") : "N/A")</div>
+            <a asp-page="/Member/HandicapIndex" style="font-size:0.7rem;color:#2563eb;text-decoration:none;display:block;margin-top:4px;">View full history &#8594;</a>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Upcoming bookings</div>
+            <div class="val">@Model.MyReservations.Count</div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Available slots</div>
+            <div class="val">@(4 - Model.MyReservations.Count)</div>
+        </div>
+    </div>
+
+    @* ══════════════════════════════════════════
+       SECTION 1: BOOK A TEE TIME
+    ══════════════════════════════════════════ *@
+    <div class="card-section">
+        <div class="section-label">Book a tee time</div>
+
+        @if (Model.MemberLevel == "Silver")
+        {
+            <div class="hours-info">
+                <strong>Silver member playing hours</strong>
+                Weekdays: before 3:00 PM or after 5:30 PM &nbsp;|&nbsp; Weekends &amp; Holidays: after 11:00 AM
+            </div>
+        }
+        else if (Model.MemberLevel == "Bronze")
+        {
+            <div class="hours-info">
+                <strong>Bronze member playing hours</strong>
+                Weekdays: before 3:00 PM or after 6:00 PM &nbsp;|&nbsp; Weekends &amp; Holidays: after 1:00 PM
+            </div>
+        }
+
+        <form method="post" asp-page-handler="BookTime">
+            @Html.AntiForgeryToken()
+            <div class="field-grid">
+                <div class="field">
+                    <label asp-for="NewReservation.ReservationDate">Date</label>
+                    <input asp-for="NewReservation.ReservationDate" type="date"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           max="@DateTime.Today.AddDays(7).ToString("yyyy-MM-dd")" />
+                    <span asp-validation-for="NewReservation.ReservationDate" class="field-error"></span>
                 </div>
+                <div class="field">
+                    <label asp-for="NewReservation.ReservationTime">Tee time</label>
+                    <input asp-for="NewReservation.ReservationTime" type="time" min="07:00" max="18:00" step="480" />
+                    <span asp-validation-for="NewReservation.ReservationTime" class="field-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="NewReservation.NumberOfPlayers">Players</label>
+                    <select asp-for="NewReservation.NumberOfPlayers">
+                        <option value="1">1 player</option>
+                        <option value="2">2 players</option>
+                        <option value="3">3 players</option>
+                        <option value="4">4 players</option>
+                    </select>
+                    <span asp-validation-for="NewReservation.NumberOfPlayers" class="field-error"></span>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button type="submit" class="btn-primary">Book tee time</button>
+            </div>
+        </form>
+    </div>
 
-                <div class="card-body p-4">
-                    <div class="tab-content" id="memberTabContent">
-
-                        <div class="tab-pane fade show active" id="booking" role="tabpanel">
-                            <form method="post" asp-page-handler="BookTime">
-                                <div class="row g-3">
-                                    <div class="col-md-5">
-                                        <label class="form-label fw-bold">Select Date</label>
-                                        <input asp-for="NewReservation.ReservationDate" type="date" class="form-control form-control-lg" />
+    @* ══════════════════════════════════════════
+       SECTION 2: MY UPCOMING RESERVATIONS
+    ══════════════════════════════════════════ *@
+    <div class="card-section">
+        <div class="section-label">My upcoming reservations</div>
+        @if (!Model.MyReservations.Any())
+        {
+            <div class="empty-state">No upcoming reservations. Book your first tee time above!</div>
+        }
+        else
+        {
+            <table class="res-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Tee time</th>
+                        <th>Players</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var res in Model.MyReservations)
+                    {
+                        <tr id="mrow-@res.ReservationID">
+                            <td>@res.ReservationDate.ToString("ddd, MMM d yyyy")</td>
+                            <td>@DateTime.Today.Add(res.ReservationTime).ToString("h:mm tt")</td>
+                            <td>@res.NumberOfPlayers player@(res.NumberOfPlayers > 1 ? "s" : "")</td>
+                            <td>
+                                <div style="display:flex;gap:6px;">
+                                    <button type="button" class="btn-edit-m"
+                                            onclick="toggleMemberEdit(@res.ReservationID)">
+                                        Edit
+                                    </button>
+                                    <form method="post" asp-page-handler="DeleteReservation"
+                                          onsubmit="return confirm('Cancel this reservation?')">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="reservationId" value="@res.ReservationID" />
+                                        <button type="submit" class="btn-danger">Cancel</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="medit-@res.ReservationID" style="display:none;background:#f8fafc;">
+                            <td colspan="4" style="padding:12px 14px;">
+                                <form method="post" asp-page-handler="UpdateReservation"
+                                      style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="reservationId" value="@res.ReservationID" />
+                                    <div style="display:flex;flex-direction:column;gap:4px;">
+                                        <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;">Date</label>
+                                        <input type="date" name="reservationDate"
+                                               value="@res.ReservationDate.ToString("yyyy-MM-dd")"
+                                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                                               max="@DateTime.Today.AddDays(7).ToString("yyyy-MM-dd")"
+                                               style="border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;font-size:0.85rem;" required />
                                     </div>
-                                    <div class="col-md-4">
-                                        <label class="form-label fw-bold">Time</label>
-                                        <input asp-for="NewReservation.ReservationTime" type="time" class="form-control form-control-lg" step="480" />
-                                        <small class="text-muted">8-minute intervals required</small>
+                                    <div style="display:flex;flex-direction:column;gap:4px;">
+                                        <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;">Tee time</label>
+                                        <input type="time" name="reservationTime"
+                                               value="@res.ReservationTime.ToString(@"hh\:mm")"
+                                               min="07:00" max="18:00" step="480"
+                                               style="border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;font-size:0.85rem;" required />
                                     </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label fw-bold">Players</label>
-                                        <select asp-for="NewReservation.NumberOfPlayers" class="form-select form-select-lg">
-                                            @for (int i = 1; i <= 4; i++)
+                                    <div style="display:flex;flex-direction:column;gap:4px;">
+                                        <label style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:0.06em;">Players</label>
+                                        <select name="numberOfPlayers" style="border:1px solid #d1d5db;border-radius:8px;padding:6px 10px;font-size:0.85rem;">
+                                            @for (int p = 1; p <= 4; p++)
                                             {
-                                                <option value="@i">@i Player@(i > 1 ? "s" : "")</option>
+                                                <option value="@p" selected="@(res.NumberOfPlayers == p)">@p player@(p > 1 ? "s" : "")</option>
                                             }
                                         </select>
                                     </div>
-                                    <div class="col-12 mt-4">
-                                        <button type="submit" class="btn btn-primary btn-lg w-100">Reserve Tee Time</button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="tab-pane fade" id="list" role="tabpanel">
-                            <h5 class="mb-3">Upcoming Tee Times</h5>
-                            @if (Model.MyReservations.Count == 0)
-                            {
-                                <div class="alert alert-light border text-center py-4">No upcoming reservations found.</div>
-                            }
-                            else
-                            {
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle">
-                                        <thead class="table-light">
-                                            <tr><th>Date</th><th>Time</th><th>Players</th><th class="text-end">Actions</th></tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var res in Model.MyReservations)
-                                            {
-                                                <tr>
-                                                    <td>@res.ReservationDate.ToShortDateString()</td>
-                                                    <td>@res.ReservationTime.ToString(@"hh\:mm")</td>
-                                                    <td>@res.NumberOfPlayers</td>
-                                                    <td class="text-end">
-                                                        <a asp-page="/Member/UpdateReservation" asp-route-id="@res.ReservationID" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>
-                                                        <form method="post" asp-page-handler="DeleteReservation" style="display:inline;">
-                                                            <input type="hidden" name="reservationId" value="@res.ReservationID" />
-                                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel?')"><i class="bi bi-trash"></i></button>
-                                                        </form>
-                                                    </td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                    </table>
-                                </div>
-                            }
-                        </div>
-
-                        @if (HttpContext.Session.GetInt32("UserLevelID") == 1)
-                        {
-                            <div class="tab-pane fade" id="standing" role="tabpanel">
-                                <h5 class="text-warning mb-3">Gold Membership: Standing Tee Time Request</h5>
-                                <form method="post" asp-page-handler="RequestStandingTime" class="p-3 border rounded bg-light">
-                                    <div class="row g-3">
-                                        <div class="col-md-4">
-                                            <label class="form-label fw-bold">Day of Week</label>
-                                            <select name="RequestedDayOfWeek" class="form-select">
-                                                <option value="Monday">Monday</option>
-                                                <option value="Tuesday">Tuesday</option>
-                                                <option value="Wednesday">Wednesday</option>
-                                                <option value="Thursday">Thursday</option>
-                                                <option value="Friday">Friday</option>
-                                                <option value="Saturday">Saturday</option>
-                                                <option value="Sunday">Sunday</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <label class="form-label fw-bold">Preferred Time</label>
-                                            <input type="time" name="RequestedTeeTime" class="form-control" step="480" required />
-                                        </div>
-                                        <div class="col-md-2"><label class="form-label fw-bold">Start Date</label><input type="date" name="StartDate" class="form-control" required /></div>
-                                        <div class="col-md-2"><label class="form-label fw-bold">End Date</label><input type="date" name="EndDate" class="form-control" required /></div>
-                                        <div class="col-12 mt-3"><button type="submit" class="btn btn-warning w-100 fw-bold">Submit Standing Request</button></div>
+                                    <div style="display:flex;gap:6px;padding-bottom:2px;">
+                                        <button type="submit" class="btn-primary" style="padding:6px 16px;font-size:0.82rem;">Save</button>
+                                        <button type="button" class="btn-danger"
+                                                onclick="toggleMemberEdit(@res.ReservationID)">
+                                            Discard
+                                        </button>
                                     </div>
                                 </form>
-                            </div>
-                        }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
 
-                        <div class="tab-pane fade" id="score" role="tabpanel">
-                            <form method="post" asp-page-handler="RecordScore">
-                                <div class="row g-3 mb-4">
-                                    <div class="col-md-4"><label class="form-label fw-bold">Course</label><input asp-for="NewScore.CourseName" class="form-control" required /></div>
-                                    <div class="col-md-2">
-                                        <label class="form-label fw-bold">Tees</label>
-                                        <select asp-for="NewScore.TeeColor" class="form-select"><option value="Gold">Gold</option><option value="Blue">Blue</option><option value="White">White</option></select>
-                                    </div>
-                                    <div class="col-md-2"><label class="form-label fw-bold">Rating</label><input asp-for="NewScore.CourseRating" class="form-control" step="0.1" required /></div>
-                                    <div class="col-md-2"><label class="form-label fw-bold">Slope</label><input asp-for="NewScore.SlopeRating" class="form-control" required /></div>
-                                    <div class="col-md-2"><label class="form-label fw-bold">Date</label><input asp-for="NewScore.PlayDate" type="date" class="form-control" required /></div>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-sm text-center">
-                                        <tr class="table-light">@for (int i = 1; i <= 9; i++) {
-                                        <th>@i</th>
-                                                                                }
-</tr>
-                                        <tr>@for (int i = 1; i <= 9; i++) {
-                                        <td><input type="number" name="NewScore.H@i" class="form-control form-control-sm text-center border-0" required /></td>
-                                                                                }
-</tr>
-                                        <tr class="table-light">@for (int i = 10; i <= 18; i++) {
-                                        <th>@i</th>
-                                                                                }
-</tr>
-                                        <tr>@for (int i = 10; i <= 18; i++) {
-                                        <td><input type="number" name="NewScore.H@i" class="form-control form-control-sm text-center border-0" required /></td>
-                                                                                }
-</tr>
-                                    </table>
-                                </div>
-                                <button type="submit" class="btn btn-success btn-lg w-100 mt-3">Submit Scorecard</button>
-                            </form>
-                        </div>
+    @* ══════════════════════════════════════════
+       SECTION 3: RECORD A SCORE (embedded)
+    ══════════════════════════════════════════ *@
+    <div class="card-section">
+        <div class="section-label">Record scorecard</div>
 
-                    </div>
+        <div class="sc-legend">
+            <div class="sc-leg-item"><div class="sc-leg-dot" style="background:#1D9E75;"></div>Eagle or better</div>
+            <div class="sc-leg-item"><div class="sc-leg-dot" style="background:#639922;"></div>Birdie</div>
+            <div class="sc-leg-item"><div class="sc-leg-dot" style="background:#93c5fd;"></div>Par</div>
+            <div class="sc-leg-item"><div class="sc-leg-dot" style="background:#BA7517;"></div>Bogey</div>
+            <div class="sc-leg-item"><div class="sc-leg-dot" style="background:#E24B4A;"></div>Double+</div>
+        </div>
+
+        <form method="post" asp-page-handler="RecordScore">
+            @Html.AntiForgeryToken()
+
+            @* Round details *@
+            <div class="field-grid" style="margin-bottom:1.25rem;">
+                <div class="field">
+                    <label asp-for="NewScore.CourseName">Golf course</label>
+                    <input asp-for="NewScore.CourseName" placeholder="e.g. Club BAIST" />
+                </div>
+                <div class="field">
+                    <label asp-for="NewScore.PlayDate">Date played</label>
+                    <input asp-for="NewScore.PlayDate" type="date" />
+                </div>
+                <div class="field">
+                    <label asp-for="NewScore.TeeColor">Tee colour</label>
+                    <select asp-for="NewScore.TeeColor" id="sc-teeColor" onchange="scOnTeeChange()">
+                        <option value="">Select...</option>
+                        <option value="Blue" data-r="70.9" data-s="127">Blue — 70.9 / 127</option>
+                        <option value="White" data-r="68.8" data-s="123">White — 68.8 / 123</option>
+                        <option value="Red" data-r="66.2" data-s="116">Red — 66.2 / 116</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label asp-for="NewScore.CourseRating">Course rating</label>
+                    <input asp-for="NewScore.CourseRating" id="sc-courseRating" type="number" step="0.1" placeholder="70.9" oninput="scRecalc()" />
+                </div>
+                <div class="field">
+                    <label asp-for="NewScore.SlopeRating">Slope rating</label>
+                    <input asp-for="NewScore.SlopeRating" id="sc-slopeRating" type="number" placeholder="127" oninput="scRecalc()" />
                 </div>
             </div>
-        </div>
+
+            @* Front nine *@
+            <div class="sc-nine-label">Front nine</div>
+            <div class="sc-hole-grid">
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">1</div>
+                    <input asp-for="NewScore.H1" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[0]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[0]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">2</div>
+                    <input asp-for="NewScore.H2" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[1]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[1]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">3</div>
+                    <input asp-for="NewScore.H3" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[2]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[2]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">4</div>
+                    <input asp-for="NewScore.H4" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[3]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[3]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">5</div>
+                    <input asp-for="NewScore.H5" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[4]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[4]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">6</div>
+                    <input asp-for="NewScore.H6" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[5]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[5]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">7</div>
+                    <input asp-for="NewScore.H7" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[6]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[6]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">8</div>
+                    <input asp-for="NewScore.H8" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[7]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[7]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">9</div>
+                    <input asp-for="NewScore.H9" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[8]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[8]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num" style="color:#9ca3af;">Out</div>
+                    <div class="sc-subtotal" id="sc-out">—</div>
+                    <div class="sc-hole-par">37</div>
+                </div>
+            </div>
+
+            @* Back nine *@
+            <div class="sc-nine-label">Back nine</div>
+            <div class="sc-hole-grid">
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">10</div>
+                    <input asp-for="NewScore.H10" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[9]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[9]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">11</div>
+                    <input asp-for="NewScore.H11" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[10]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[10]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">12</div>
+                    <input asp-for="NewScore.H12" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[11]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[11]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">13</div>
+                    <input asp-for="NewScore.H13" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[12]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[12]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">14</div>
+                    <input asp-for="NewScore.H14" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[13]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[13]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">15</div>
+                    <input asp-for="NewScore.H15" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[14]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[14]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">16</div>
+                    <input asp-for="NewScore.H16" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[15]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[15]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">17</div>
+                    <input asp-for="NewScore.H17" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[16]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[16]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num">18</div>
+                    <input asp-for="NewScore.H18" class="sc-hole-inp" type="number" min="1" max="15" data-par="@holePars[17]" oninput="scOnHole(this)" />
+                    <div class="sc-hole-par">p@holePars[17]</div>
+                </div>
+                <div class="sc-hole-cell">
+                    <div class="sc-hole-num" style="color:#9ca3af;">In</div>
+                    <div class="sc-subtotal" id="sc-in">—</div>
+                    <div class="sc-hole-par">36</div>
+                </div>
+            </div>
+
+            @* Live summary stats *@
+            <div class="sc-stats">
+                <div class="stat-card">
+                    <div class="lbl">Gross score</div>
+                    <div class="val" id="sc-gross">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="lbl">vs. par (73)</div>
+                    <div class="val" id="sc-vpar">—</div>
+                </div>
+                <div class="stat-card">
+                    <div class="lbl">Handicap differential</div>
+                    <div class="val" id="sc-diff" style="color:#185FA5;">—</div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="btn-primary" id="sc-submit-btn"
+                        style="opacity:0.45;cursor:not-allowed;" disabled>
+                    Submit scorecard
+                </button>
+            </div>
+        </form>
     </div>
+
+    @* ══════════════════════════════════════════
+       SECTION 4: STANDING TEE TIME (Gold only)
+    ══════════════════════════════════════════ *@
+    <div class="card-section">
+        <div class="section-label">Standing tee time request</div>
+
+        @if (!Model.IsGoldMember)
+        {
+            <div class="gold-gate">
+                &#9733; Standing tee time requests are available to Gold members only.
+            </div>
+        }
+        else
+        {
+            <p style="font-size:0.85rem;color:#6b7280;margin-bottom:1rem;">
+                Request a recurring weekly tee time (foursome only). The Pro Shop will assign a priority and confirm your approved time.
+            </p>
+            <form method="post" asp-page-handler="RequestStandingTime">
+                @Html.AntiForgeryToken()
+                <div class="field-grid">
+                    <div class="field">
+                        <label>Day of week</label>
+                        <select name="RequestedDayOfWeek" required>
+                            <option value="">Select day...</option>
+                            <option>Monday</option>
+                            <option>Tuesday</option>
+                            <option>Wednesday</option>
+                            <option>Thursday</option>
+                            <option>Friday</option>
+                            <option>Saturday</option>
+                            <option>Sunday</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Requested tee time</label>
+                        <input type="time" name="RequestedTeeTime" required />
+                        <span style="font-size:0.72rem;color:#9ca3af;">&#177; 30 minutes flex</span>
+                    </div>
+                    <div class="field">
+                        <label>Start date</label>
+                        <input type="date" name="StartDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="field">
+                        <label>End date</label>
+                        <input type="date" name="EndDate" min="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn-primary">Submit request</button>
+                </div>
+            </form>
+        }
+    </div>
+
 </div>
+
+<script>
+    const SC_PARS = [4,5,3,4,4,4,4,5,4, 4,4,3,5,4,4,3,5,4];
+    const SC_TOTAL_PAR = 73;
+
+    function scOnTeeChange() {
+        const sel = document.getElementById('sc-teeColor');
+        const opt = sel.options[sel.selectedIndex];
+        if (opt.dataset.r) document.getElementById('sc-courseRating').value = opt.dataset.r;
+        if (opt.dataset.s) document.getElementById('sc-slopeRating').value  = opt.dataset.s;
+        scRecalc();
+    }
+
+    function scOnHole(inp) {
+        const score = parseInt(inp.value) || 0;
+        const par   = parseInt(inp.dataset.par);
+        inp.classList.remove('eagle','birdie','par','bogey','double');
+        if (score > 0) {
+            const d = score - par;
+            if      (d <= -2) inp.classList.add('eagle');
+            else if (d === -1) inp.classList.add('birdie');
+            else if (d === 0)  inp.classList.add('par');
+            else if (d === 1)  inp.classList.add('bogey');
+            else               inp.classList.add('double');
+        }
+        scRecalc();
+    }
+
+    // ── Tee time client-side restriction by membership level ──
+    (function() {
+        const levelId  = @(HttpContext.Session.GetInt32("UserLevelID") ?? 3);
+        const timeInp  = document.querySelector('[name="NewReservation.ReservationTime"]');
+        const dateInp  = document.querySelector('[name="NewReservation.ReservationDate"]');
+        if (!timeInp || !dateInp) return;
+
+        function updateTimeConstraints() {
+            const dateVal = dateInp.value;
+            if (!dateVal) return;
+            const d = new Date(dateVal + 'T00:00:00');
+            const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+
+            // Gold: 07:00–18:00 always
+            // Silver weekday: 07:00–15:00 and 17:30–18:00 — HTML can't do disjoint, so we guide via server
+            // Bronze weekday: 07:00–15:00 and 18:00–18:00
+            // For Silver/Bronze we set max to 15:00 by default and show info box hint
+            if (levelId === 1) {
+                timeInp.min = '07:00'; timeInp.max = '18:00';
+            } else if (levelId === 2) {
+                if (isWeekend) { timeInp.min = '11:00'; timeInp.max = '18:00'; }
+                else           { timeInp.min = '07:00'; timeInp.max = '18:00'; }
+            } else {
+                if (isWeekend) { timeInp.min = '13:00'; timeInp.max = '18:00'; }
+                else           { timeInp.min = '07:00'; timeInp.max = '18:00'; }
+            }
+            timeInp.step = '480'; // 8-minute intervals
+        }
+
+        dateInp.addEventListener('change', updateTimeConstraints);
+        updateTimeConstraints();
+    })();
+
+    function toggleMemberEdit(id) {
+        const editRow = document.getElementById('medit-' + id);
+        const mainRow = document.getElementById('mrow-'  + id);
+        const isOpen  = editRow.style.display !== 'none';
+        editRow.style.display = isOpen ? 'none' : 'table-row';
+        mainRow.style.background = isOpen ? '' : '#eff6ff';
+    }
+
+    function scRecalc() {
+        let out = 0, inn = 0, filled = 0;
+        for (let h = 1; h <= 18; h++) {
+            const el = document.getElementById('NewScore_H' + h)
+                    || document.querySelector('[id$="_H' + h + '"]')
+                    || document.querySelector('[name="NewScore.H' + h + '"]');
+            if (!el) continue;
+            const v = parseInt(el.value) || 0;
+            if (v > 0) filled++;
+            if (h <= 9) out += v; else inn += v;
+        }
+
+        document.getElementById('sc-out').textContent  = out  > 0 ? out  : '—';
+        document.getElementById('sc-in').textContent   = inn  > 0 ? inn  : '—';
+
+        const gross   = out + inn;
+        const grossEl = document.getElementById('sc-gross');
+        const vparEl  = document.getElementById('sc-vpar');
+        const diffEl  = document.getElementById('sc-diff');
+        const btn     = document.getElementById('sc-submit-btn');
+
+        if (filled === 18 && gross > 0) {
+            grossEl.textContent = gross;
+            const vpar = gross - SC_TOTAL_PAR;
+            vparEl.textContent  = (vpar >= 0 ? '+' : '') + vpar;
+            vparEl.style.color  = vpar > 0 ? '#A32D2D' : vpar < 0 ? '#3B6D11' : '#1e3a5f';
+
+            const rating = parseFloat(document.getElementById('sc-courseRating').value) || 0;
+            const slope  = parseInt(document.getElementById('sc-slopeRating').value)    || 113;
+            diffEl.textContent = rating > 0
+                ? ((gross - rating) * 113 / slope).toFixed(1)
+                : '—';
+
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.style.cursor  = 'pointer';
+        } else {
+            grossEl.textContent = gross > 0 ? gross : '—';
+            vparEl.textContent  = '—';
+            vparEl.style.color  = '#1e3a5f';
+            diffEl.textContent  = '—';
+            btn.disabled = true;
+            btn.style.opacity = '0.45';
+            btn.style.cursor  = 'not-allowed';
+        }
+    }
+</script>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

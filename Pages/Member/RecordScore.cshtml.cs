@@ -33,20 +33,26 @@ namespace ClubBAISTAutomation.Pages.Member
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string sql = @"INSERT INTO Scores (MemberNumber, DatePlayed, GolfCourse, CourseRating, SlopeRating, 
-                               H1, H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13, H14, H15, H16, H17, H18, 
-                               TotalGrossScore, HandicapDifferential) 
-                               VALUES (@MN, @DP, @GC, @CR, @SR, @H1, @H2, @H3, @H4, @H5, @H6, @H7, @H8, @H9, 
-                               @H10, @H11, @H12, @H13, @H14, @H15, @H16, @H17, @H18, @TGS, @HD)";
+                string sql = @"INSERT INTO Scores 
+    (MemberNumber, DatePlayed, GolfCourse, TeeColor, CourseRating, SlopeRating, 
+     H1, H2, H3, H4, H5, H6, H7, H8, H9, 
+     H10, H11, H12, H13, H14, H15, H16, H17, H18, 
+     TotalGrossScore, HandicapDifferential) 
+    VALUES 
+    (@MN, @DP, @GC, @TC, @CR, @SR, 
+     @H1, @H2, @H3, @H4, @H5, @H6, @H7, @H8, @H9, 
+     @H10, @H11, @H12, @H13, @H14, @H15, @H16, @H17, @H18, 
+     @TGS, @HD)";
 
                 SqlCommand cmd = new SqlCommand(sql, conn);
                 cmd.Parameters.AddWithValue("@MN", memberNum);
                 cmd.Parameters.AddWithValue("@DP", NewScore.PlayDate);
                 cmd.Parameters.AddWithValue("@GC", NewScore.CourseName);
+                cmd.Parameters.AddWithValue("@TC", NewScore.TeeColor);
                 cmd.Parameters.AddWithValue("@CR", NewScore.CourseRating);
                 cmd.Parameters.AddWithValue("@SR", NewScore.SlopeRating);
 
-                // Tip: You can loop this in a real app, but for your project, adding them manually is fine
+                
                 cmd.Parameters.AddWithValue("@H1", NewScore.H1); cmd.Parameters.AddWithValue("@H2", NewScore.H2);
                 cmd.Parameters.AddWithValue("@H3", NewScore.H3); cmd.Parameters.AddWithValue("@H4", NewScore.H4);
                 cmd.Parameters.AddWithValue("@H5", NewScore.H5); cmd.Parameters.AddWithValue("@H6", NewScore.H6);

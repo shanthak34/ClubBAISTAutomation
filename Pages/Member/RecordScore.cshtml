@@ -43,34 +43,40 @@
         </div>
 
         <h5 class="mb-3">Hole-by-Hole Gross Scores</h5>
-        <div class="table-responsive">
-            <table class="table table-bordered text-center align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        @for (int i = 1; i <= 9; i++) { <th>@i</th> }
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        @for (int i = 1; i <= 9; i++) {
-                            <td><input name="NewScore.H@i" type="number" class="form-control text-center p-1" min="1" max="15" required /></td>
-                        }
-                    </tr>
-                </tbody>
-                <thead class="table-dark">
-                    <tr>
-                        @for (int i = 10; i <= 18; i++) { <th>@i</th> }
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        @for (int i = 10; i <= 18; i++) {
-                            <td><input name="NewScore.H@i" type="number" class="form-control text-center p-1" min="1" max="15" required /></td>
-                        }
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+
+        <thead class="table-dark">
+            <tr>
+                @for (int i = 1; i <= 9; i++)
+                {
+                    <th>@i</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                @for (int i = 1; i <= 9; i++)
+                {
+                    <td><input name="@($"NewScore.H{i}")" type="number" class="form-control text-center p-1" min="1" max="15" required /></td>
+                }
+            </tr>
+        </tbody>
+        <thead class="table-dark">
+            <tr>
+                @for (int i = 10; i <= 18; i++)
+                {
+                    <th>@i</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                @for (int i = 10; i <= 18; i++)
+                {
+                    <td><input name="@($"NewScore.H{i}")" type="number" class="form-control text-center p-1" min="1" max="15" required /></td>
+                }
+            </tr>
+        </tbody>
+        
 
         <div class="mt-4 text-end">
             <button type="submit" class="btn btn-success btn-lg px-5">Submit Score</button>

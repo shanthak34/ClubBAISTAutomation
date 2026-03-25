@@ -3,18 +3,60 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ClubBAISTAutomation</title>
+    <title>@ViewData["Title"] - Club BAIST</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/ClubBAISTAutomation.styles.css" asp-append-version="true" />
+    <style>
+        /* Allow individual pages to override the body background.
+                   Index.cshtml sets --page-bg: #0a0f0d via a <style> block;
+                   all other pages inherit the default white. */
+        body {
+            background-color: var(--page-bg, #ffffff);
+            color: var(--page-color, #212529);
+        }
+
+        /* When a page sets data-fullwidth on <main>, skip the container wrapper */
+        main.fullwidth {
+            padding: 0 !important;
+        }
+
+        /* Navbar: adapt to dark pages */
+        body.dark-page .navbar {
+            background: #0e1a10 !important;
+            border-bottom-color: #1e3324 !important;
+        }
+
+        body.dark-page .navbar-brand,
+        body.dark-page .nav-link {
+            color: #7ab882 !important;
+        }
+
+            body.dark-page .nav-link:hover {
+                color: #a8d5ae !important;
+            }
+
+        /* Footer: adapt to dark pages */
+        body.dark-page footer {
+            background: #0a0f0d;
+            border-top-color: #1a2e1e !important;
+            color: #3a5a40;
+        }
+
+            body.dark-page footer a {
+                color: #4d8c5e;
+            }
+    </style>
 </head>
-<body>
+<body class="@(ViewData["BodyClass"] as string ?? "")">
+
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">ClubBAISTAutomation</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                <a class="navbar-brand fw-semibold" asp-area="" asp-page="/Index">Club BAIST</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
@@ -23,30 +65,68 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+                    </ul>
+                    @* Show logout link if a member or staff is logged in *@
+                    <ul class="navbar-nav">
+                        @if (Context.Session.GetInt32("UserMemberNum") != null)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Member/MemberDashboard">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-danger" asp-page="/Member/Logout">Log out</a>
+                            </li>
+                        }
+                        else if (Context.Session.GetString("StaffRole") == "Admin")
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Staff/MemberList">Staff dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-danger" asp-page="/Member/Logout">Log out</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Member/MemberLogin">Member login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Staff/StaffLogin">Staff login</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    @* Pages that set ViewData["FullWidth"] = true skip the container wrapper *@
+    @if (ViewData["FullWidth"] as bool? == true)
+    {
+        <main role="main" class="fullwidth">
             @RenderBody()
         </main>
-    </div>
+    }
+    else
+    {
+        <div class="container">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+    }
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - ClubBAISTAutomation - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            &copy; @DateTime.Now.Year - Club BAIST -
+            <a asp-area="" asp-page="/Privacy">Privacy</a>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,252 @@
+﻿
+@page "{id:int}"
+@model ClubBAISTAutomation.Pages.Staff.MemberDetailModel
+@{
+    ViewData["Title"] = $"{Model.FirstName} {Model.LastName} — Member Account";
+    Layout = "_Layout";
+}
+
+<style>
+    .detail-page { max-width: 860px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between;
+                   flex-wrap: wrap; gap: 12px; margin-bottom: 1.75rem; }
+    .page-header h2 { font-size: 1.4rem; font-weight: 600; color: #1a1a1a; margin: 0; }
+    .page-header p  { font-size: 0.85rem; color: #6b7280; margin: 3px 0 0; }
+
+    .btn-back { display: inline-flex; align-items: center; gap: 6px; background: transparent;
+                border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 14px;
+                font-size: 0.8rem; color: #6b7280; text-decoration: none; }
+    .btn-back:hover { background: #f9fafb; }
+
+    .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+                     border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.875rem; }
+
+    /* Profile card */
+    .profile-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+                    padding: 1.5rem; margin-bottom: 1.25rem;
+                    display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem;
+                    align-items: start; }
+    .avatar { width: 64px; height: 64px; border-radius: 50%; background: #dbeafe;
+              display: flex; align-items: center; justify-content: center;
+              font-size: 1.4rem; font-weight: 600; color: #1e40af; flex-shrink: 0; }
+    .profile-name  { font-size: 1.2rem; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+    .profile-meta  { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .pill { display: inline-block; font-size: 0.72rem; font-weight: 600;
+            padding: 3px 10px; border-radius: 20px; }
+    .pill-gold     { background: #fef9c3; color: #854d0e; }
+    .pill-silver   { background: #f1f5f9; color: #475569; }
+    .pill-bronze   { background: #fdf4ec; color: #92400e; }
+    .pill-active   { background: #dcfce7; color: #166534; }
+    .pill-inactive { background: #fee2e2; color: #991b1b; }
+    .pill-share    { background: #ede9fe; color: #4c1d95; }
+
+    .profile-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .pf-row { display: flex; gap: 8px; font-size: 0.83rem; }
+    .pf-lbl { color: #9ca3af; min-width: 100px; }
+    .pf-val { color: #374151; font-weight: 500; }
+
+    .profile-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn-deactivate { background: transparent; border: 1px solid #fca5a5; color: #dc2626;
+                      border-radius: 8px; padding: 7px 14px; font-size: 0.8rem; cursor: pointer;
+                      white-space: nowrap; }
+    .btn-deactivate:hover { background: #fef2f2; }
+    .btn-activate   { background: transparent; border: 1px solid #86efac; color: #16a34a;
+                      border-radius: 8px; padding: 7px 14px; font-size: 0.8rem; cursor: pointer;
+                      white-space: nowrap; }
+    .btn-activate:hover { background: #f0fdf4; }
+
+    /* Sections */
+    .card-section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+                    padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+    .section-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+                     text-transform: uppercase; color: #9ca3af; margin-bottom: 1rem; }
+
+    /* Stat row */
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr));
+                gap: 10px; margin-bottom: 1.25rem; }
+    .stat-card { background: #f8fafc; border-radius: 10px; padding: 0.9rem 1rem; }
+    .stat-card .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em;
+                      color: #94a3b8; margin-bottom: 4px; }
+    .stat-card .val { font-size: 1.5rem; font-weight: 600; color: #1e3a5f; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th { text-align: left; padding: 8px 10px; font-size: 0.7rem; font-weight: 600;
+         text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8;
+         border-bottom: 1px solid #e5e7eb; }
+    td { padding: 10px 10px; border-bottom: 1px solid #f1f5f9; color: #374151; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f9fafb; }
+    .empty-state { text-align: center; padding: 1.5rem; color: #9ca3af; font-size: 0.83rem; }
+
+    .tee-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+               margin-right: 4px; vertical-align: middle; }
+
+    @@media (max-width: 600px) {
+        .profile-card { grid-template-columns: auto 1fr; }
+        .profile-actions { grid-column: span 2; flex-direction: row; }
+        .profile-fields { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="detail-page">
+
+    <div class="page-header">
+        <div>
+            <h2>@Model.FirstName @Model.LastName</h2>
+            <p>Member #@Model.MemberNumber — account overview</p>
+        </div>
+        <a asp-page="/Staff/MemberList" asp-route-ActiveTab="members" class="btn-back">
+            &#8592; Back to member list
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-success">&#10003; @TempData["SuccessMessage"]</div>
+    }
+
+    @* ── Profile card ── *@
+    @{
+        string initials  = $"{Model.FirstName[0]}{Model.LastName[0]}".ToUpper();
+        string levelPill = Model.Level switch { "Gold" => "pill-gold", "Silver" => "pill-silver", _ => "pill-bronze" };
+    }
+    <div class="profile-card">
+        <div class="avatar">@initials</div>
+
+        <div>
+            <div class="profile-name">@Model.FirstName @Model.LastName</div>
+            <div class="profile-meta">
+                <span class="pill @levelPill">@Model.Level</span>
+                <span class="pill @(Model.IsActive ? "pill-active" : "pill-inactive")">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+                @if (Model.IsShareholder)
+                {
+                    <span class="pill pill-share">Shareholder</span>
+                }
+            </div>
+            <div class="profile-fields">
+                <div class="pf-row">
+                    <span class="pf-lbl">Member #</span>
+                    <span class="pf-val">@Model.MemberNumber</span>
+                </div>
+                <div class="pf-row">
+                    <span class="pf-lbl">Username</span>
+                    <span class="pf-val" style="font-family:monospace;font-size:0.8rem;">@Model.Username</span>
+                </div>
+                <div class="pf-row">
+                    <span class="pf-lbl">Years member</span>
+                    <span class="pf-val">@Model.YearsAsMember yr@(Model.YearsAsMember != 1 ? "s" : "")</span>
+                </div>
+                <div class="pf-row">
+                    <span class="pf-lbl">Handicap</span>
+                    <span class="pf-val">@(Model.HandicapIndex > 0 ? Model.HandicapIndex.ToString("F1") : "N/A")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <form method="post" asp-page-handler="ToggleActive"
+                  onsubmit="return confirm('@(Model.IsActive ? "Deactivate" : "Reactivate") this member?')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="memberNumber"  value="@Model.MemberNumber" />
+                <input type="hidden" name="currentStatus" value="@Model.IsActive.ToString().ToLower()" />
+                <button type="submit" class="@(Model.IsActive ? "btn-deactivate" : "btn-activate")">
+                    @(Model.IsActive ? "Deactivate" : "Reactivate")
+                </button>
+            </form>
+        </div>
+    </div>
+
+    @* ── Stats ── *@
+    <div class="stat-row">
+        <div class="stat-card">
+            <div class="lbl">Upcoming reservations</div>
+            <div class="val">@Model.Reservations.Count <span style="font-size:0.9rem;color:#94a3b8;">/ 4</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Rounds recorded</div>
+            <div class="val">@Model.Scores.Count</div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Handicap index</div>
+            <div class="val">@(Model.HandicapIndex > 0 ? Model.HandicapIndex.ToString("F1") : "—")</div>
+        </div>
+        <div class="stat-card">
+            <div class="lbl">Sponsor eligible</div>
+            <div class="val" style="font-size:1rem;padding-top:4px;">
+                @(Model.IsShareholder && Model.IsActive && Model.YearsAsMember >= 5
+                    ? "Yes" : "No")
+            </div>
+        </div>
+    </div>
+
+    @* ── Upcoming reservations ── *@
+    <div class="card-section">
+        <div class="section-label">Upcoming reservations</div>
+        @if (!Model.Reservations.Any())
+        {
+            <div class="empty-state">No upcoming reservations.</div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Tee time</th><th>Players</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Reservations)
+                    {
+                        <tr>
+                            <td>@r.ReservationDate.ToString("ddd, MMM d yyyy")</td>
+                            <td>@DateTime.Today.Add(r.ReservationTime).ToString("h:mm tt")</td>
+                            <td>@r.NumberOfPlayers player@(r.NumberOfPlayers > 1 ? "s" : "")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    @* ── Recent scores ── *@
+    <div class="card-section">
+        <div class="section-label">Recent scores (last 5)</div>
+        @if (!Model.Scores.Any())
+        {
+            <div class="empty-state">No scores recorded yet.</div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Course</th><th>Tee</th><th>Gross</th><th>Differential</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Scores)
+                    {
+                        string teeHex = s.TeeColor switch
+                        {
+                            "Blue"  => "#3b82f6",
+                            "White" => "#e5e7eb",
+                            "Red"   => "#ef4444",
+                            _       => "#d1d5db"
+                        };
+                        <tr>
+                            <td>@s.DatePlayed.ToString("MMM d, yyyy")</td>
+                            <td style="font-weight:500;">@s.CourseName</td>
+                            <td>
+                                <span class="tee-dot" style="background:@teeHex;border:1px solid #d1d5db;"></span>
+                                @s.TeeColor
+                            </td>
+                            <td style="font-weight:600;">@s.TotalGrossScore</td>
+                            <td style="color:#6b7280;">@s.HandicapDifferential.ToString("F1")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+</div>
